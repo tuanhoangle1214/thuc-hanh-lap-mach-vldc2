@@ -1,0 +1,23 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thực hành lắp mạch VLĐC2</title>
+<style>:root{--bg:#f4f1e8;--cd:#fff;--tx:#1d2429;--mu:#5d6870;--ac:#0b6b73;--bd:#d9d4c4}@media(prefers-color-scheme:dark){:root{--bg:#10171d;--cd:#192229;--tx:#e8edf0;--mu:#9aa7b0;--ac:#58c4cc;--bd:#2c3943}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--cd);border-bottom:1px solid var(--bd);overflow-x:auto;flex:none}
+header b{margin-right:8px;white-space:nowrap}header button{border:1px solid var(--bd);background:transparent;color:var(--tx);padding:6px 11px;border-radius:8px;cursor:pointer;font:inherit;white-space:nowrap}header button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{flex:1;min-height:0;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bg)}iframe.on{display:block}
+#home{position:absolute;inset:0;overflow:auto;padding:24px 16px}#home.off{display:none}.w{max-width:980px;margin:0 auto}h1{font-size:26px;margin:0 0 4px}p.s{color:var(--mu);margin:0 0 20px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.c{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px;cursor:pointer;text-align:left;color:inherit;font:inherit}.c:hover,.c:focus-visible{border-color:var(--ac);outline:none}.c small{color:var(--ac);font-weight:600}.c h3{margin:2px 0 4px;font-size:17px}.c span{color:var(--mu);font-size:13.5px}
+</style></head><body>
+<header id="nav" role="tablist"><b>Thực hành lắp mạch VLĐC2</b><button data-k="home" class="on">Trang chủ</button></header>
+<main><div id="home"><div class="w"><h1>Thực hành lắp mạch VLĐC2</h1><p class="s">Thực hành lắp mạch với thiết bị ảo. Chọn một bài để bắt đầu. Mỗi bài chạy ngay trên trình duyệt, không cần cài đặt.</p><div class="g" id="grid"></div></div></div></main>
+<script>
+const L=[['bai4','Bài 4','Biến thế','Cuộn dây ghép lõi sắt, đo tỉ số biến áp, hở mạch và ngắn mạch.'],['bai5','Bài 5','Dao động điện từ','Phóng nạp RC, dao động tắt dần LC, mạch Hardley với CASSY.'],['bai6','Bài 6','Dao động ký','Máy phát chức năng, dao động ký, hình Lissajou.'],['bai8','Bài 8','Cộng hưởng RLC','Mạch RLC nối tiếp và song song trên bảng cắm.'],['bai11','Bài 11','Định luật Ôm','Nguồn một chiều, đồng hồ đo, điện trở dây.']];
+const nav=document.getElementById('nav'),grid=document.getElementById('grid'),main=document.querySelector('main'),home=document.getElementById('home'),fr={};
+L.forEach(([k,a,t,d])=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=a;b.title=t;nav.appendChild(b);
+const c=document.createElement('button');c.className='c';c.innerHTML='<small>'+a+'</small><h3>'+t+'</h3><span>'+d+'</span>';c.onclick=()=>go(k);grid.appendChild(c)});
+function go(k,push=true){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));home.classList.toggle('off',k!='home');
+for(const x in fr)fr[x].classList.toggle('on',x==k);
+if(k!='home'){if(!fr[k]){const f=document.createElement('iframe');f.src='bai/'+k+'.html';f.title=k;f.allow='fullscreen;clipboard-write';main.appendChild(f);fr[k]=f}fr[k].classList.add('on')}
+const t=L.find(x=>x[0]==k);document.title=t?t[1]+' · '+t[2]+' · Thực hành lắp mạch VLĐC2':'Thực hành lắp mạch VLĐC2';if(push)history.replaceState(null,'',k=='home'?location.pathname:'#'+k)}
+nav.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.k)};
+const h=location.hash.slice(1);go(L.some(x=>x[0]==h)?h:'home',false);
+</script></body></html>

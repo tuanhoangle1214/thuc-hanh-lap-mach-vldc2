@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bài 6 · Dao động ký điện tử – Lab 3D</title>
+<meta name="claude:search" content="Phòng thí nghiệm ảo 3D cho bài thực hành Dao động ký điện tử theo giáo trình. Người dùng nối dây giữa máy phát âm tần, dao động ký OS-3030 hai kênh, tụ điện và điện trở, vặn các núm đánh số, chuẩn biên độ và thời gian, đo tần số bằng đọc vạch, đường Lissajou và đếm vết, rồi điền các bảng số liệu. Giống một bài lab mô phỏng vật lý đại cương.">
+<style>
+:root{--bg:#e6e1d3;--pn:#fbfaf6f2;--tx:#1d2733;--mu:#5d6876;--ac:#0b6b73;--bd:#cfd3d6;--ok:#17744a;--er:#b3261e;--wr:#9a6200;--bt:#eef0f1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171d;--pn:#18222bf2;--tx:#e6edf2;--mu:#98a5b1;--ac:#4cc3cc;--bd:#2c3945;--ok:#5fd397;--er:#ff8a80;--wr:#ffc266;--bt:#233140;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10171d;--pn:#18222bf2;--tx:#e6edf2;--mu:#98a5b1;--ac:#4cc3cc;--bd:#2c3945;--ok:#5fd397;--er:#ff8a80;--wr:#ffc266;--bt:#233140;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.45 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;overflow:hidden;position:relative}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.pn{position:absolute;background:var(--pn);border:1px solid var(--bd);border-radius:10px;backdrop-filter:blur(6px)}
+#side{left:10px;top:10px;width:420px;max-width:calc(100% - 20px);max-height:calc(100% - 135px);display:flex;flex-direction:column}
+#side.hide #body{display:none}
+#hd{display:flex;justify-content:space-between;padding:8px 12px;font-weight:700;font-size:15px;cursor:pointer}
+#body{overflow:auto;padding:0 12px 10px}
+#tabs{display:flex;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);margin:0 -12px 8px;position:sticky;top:0;background:var(--pn);z-index:2}
+#tabs button{flex:1;border:0;background:none;color:var(--mu);padding:8px 2px;font:inherit;cursor:pointer;border-bottom:2px solid transparent;border-radius:0}
+#tabs button.on{color:var(--ac);border-bottom-color:var(--ac);font-weight:600}
+.tab{display:none}.tab.on{display:block}
+h4{margin:10px 0 4px;font-size:14px}h4:first-child{margin-top:0}
+p,ul,ol{margin:4px 0}ul,ol{padding-left:18px}li{margin:2px 0}
+.f{background:var(--bt);border-radius:6px;padding:6px 10px;text-align:center;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:4px 0}td,th{border:1px solid var(--bd);padding:3px 5px;text-align:center}th{color:var(--mu);font-weight:600}
+#bar{left:10px;right:10px;bottom:10px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.g{display:flex;align-items:center;gap:6px}.g>span{color:var(--mu);font-size:12px}
+button,select,input[type=number]{font:inherit;color:var(--tx);background:var(--bt);border:1px solid var(--bd);border-radius:6px;padding:5px 9px;cursor:pointer}
+input[type=number]{cursor:text;width:90px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.dot{width:22px;height:22px;border-radius:50%;padding:0;border:2px solid var(--bd)}
+input[type=range]{width:120px;accent-color:var(--ac)}
+#st{right:10px;top:10px;width:310px;max-width:calc(100% - 450px);padding:8px 12px;font-size:13px}
+#msg{margin-top:2px}.ok{color:var(--ok)}.er{color:var(--er)}.wr{color:var(--wr)}
+#tip{position:absolute;pointer-events:none;background:var(--tx);color:var(--bg);padding:3px 8px;border-radius:5px;font-size:12px;display:none;white-space:nowrap}
+#scr{width:100%;border:1px solid var(--bd);border-radius:6px;display:block;background:#1b6f95}
+.ci{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:3px 0;font-size:12.5px}.ci label{flex:1}.ci input[type=range]{width:130px}.ci select{max-width:130px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+@media (max-width:820px){#st{top:auto;bottom:158px;left:10px;right:10px;width:auto;max-width:none}#side{max-height:calc(100% - 300px)}}
+
+#tabs button{font-size:12.5px}
+.goal{display:flex;gap:7px;align-items:flex-start;margin:3px 0;font-size:12.5px}.goal i{font-style:normal;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--bd);flex:none;display:grid;place-items:center;font-size:10px;margin-top:1px}
+.goal.ok i{background:var(--ok);border-color:var(--ok);color:#fff}.goal.ok span{color:var(--mu);text-decoration:line-through}
+#gbar{height:6px;border-radius:3px;background:var(--bt);overflow:hidden;margin:4px 0 6px}#gbar div{height:100%;width:0;background:var(--ok);transition:width .3s}
+.qz{border:1px solid var(--bd);border-radius:8px;padding:7px 9px;margin:7px 0}.qz p{margin:0 0 5px;font-weight:600}.qz button{display:block;width:100%;text-align:left;margin:3px 0}
+.qz button.right{background:var(--ok);color:#fff;border-color:var(--ok)}.qz button.bad{background:var(--er);color:#fff;border-color:var(--er)}.qz small{display:block;color:var(--mu);margin-top:4px}
+#tip{z-index:5}.kh{font-size:12px;color:var(--mu);margin:4px 0}
+</style></head><body>
+<canvas id="c"></canvas><div id="tip"></div>
+
+<div id="side" class="pn"><div id="hd"><span>BÀI 6. DAO ĐỘNG KÝ ĐIỆN TỬ</span><span id="tg">Ẩn</span></div>
+<div id="body">
+<div id="tabs"><button class="on" data-t="t1">Giáo trình</button><button data-t="t2">Thực hành</button><button data-t="t3">Mặt máy</button><button data-t="t4">Số liệu</button><button data-t="t5">Ôn tập</button></div>
+
+<div id="t1" class="tab on">
+<h4>1. Mục đích</h4>
+<ul><li>Tìm hiểu cấu tạo và nguyên tắc hoạt động của dao động ký điện tử.</li><li>Sử dụng dao động ký điện tử để đo một số đặc trưng cơ bản của dòng xoay chiều.</li></ul>
+<h4>2.1. Sơ lược cấu tạo của dao động ký</h4>
+<p>Bộ phận quan trọng nhất là ống phóng điện tử (OPĐT): hút chân không cao; mặt trong của màn chắn E phủ bột huỳnh quang; súng phóng điện tử (catốt) K; lưới G; sợi đốt F; anốt gia tốc A₁, A₂; các bản cực lái tia điện tử theo phương ngang X₁, X₂ và phương thẳng đứng Y₁, Y₂. Để OPĐT hoạt động cần hệ mạch điện tử (hình 2): X khuếch đại điện áp làm lệch ngang chùm điện tử; Y khuếch đại điện áp làm lệch thẳng đứng; Z khuếch đại điện áp lưới; P máy phát xung răng cưa.</p>
+<h4>2.2. Hoạt động của OPĐT và dao động ký</h4>
+<p>Catốt K được đốt nóng nhờ điện trở F. Thế A₁, A₂ gia tốc và hội tụ chùm điện tử. Chùm tia bay qua khoảng giữa hai cặp bản tụ đặt vuông góc rồi đập vào màn huỳnh quang tạo chấm sáng; độ sáng được lưới G điều khiển. Khi có U<sub>Y1Y2</sub>, U<sub>X1X2</sub>, chùm tia lệch theo phương đứng, ngang. Để chấm sáng lệch 1 cm cần vài V đến vài chục V, nên cần thêm mạch khuếch đại để tăng độ nhạy (đơn vị V/cm). Điện áp = độ lệch trên màn × độ nhạy.</p>
+<p>Đặt lên X₁X₂: U<sub>x</sub> = U<sub>x0</sub>sinω<sub>x</sub>t và lên Y₁Y₂: U<sub>y</sub> = U<sub>y0</sub>sin(ω<sub>y</sub>t + φ):</p>
+<div class="f">x = k<sub>x</sub>U<sub>x</sub> = x₀sinω<sub>x</sub>t &nbsp; (1)<br>y = k<sub>y</sub>U<sub>y</sub> = y₀sin(ω<sub>y</sub>t + φ) &nbsp; (2)</div>
+<p>Nếu ω<sub>y</sub> = nω<sub>x</sub> với n hữu tỷ thì quan sát được đường Lissajou (hình 3). Quy tắc xác định tỷ số tần số: kẻ hai đường x′, y′ bất kỳ song song với hai trục (không đi qua giao điểm của hai nhánh); số giao điểm của đường Lissajou với x′ là n<sub>x</sub>, với y′ là n<sub>y</sub>:</p>
+<div class="f">n<sub>x</sub>/n<sub>y</sub> = ω<sub>y</sub>/ω<sub>x</sub> &nbsp; (3)</div>
+<canvas id="lis" width="400" height="400" style="width:100%;max-width:300px;display:block;margin:4px auto"></canvas>
+<p style="text-align:center;color:var(--mu);font-size:12px">Hình 3. Đường Lissajou. Hàng: n = 1:1, 1:2, 1:3, 2:3, 3:4. Cột: φ = 0, π/4, π/2, 3π/4, π.</p>
+<p>Quan sát tín hiệu tuần hoàn theo thời gian: đặt U<sub>y</sub> = U<sub>y0</sub>sinωt lên Y₁Y₂ và U<sub>x</sub> = at lên X₁X₂ (xung răng cưa chu kỳ T<sub>q</sub>, hình 4):</p>
+<div class="f">x = k<sub>x</sub>U<sub>x</sub> = k<sub>x</sub>at &nbsp; (4)<br>y = y₀sin(xω/k<sub>x</sub>a) &nbsp; (5)</div>
+<p>Nếu T<sub>q</sub> = nT<sub>y</sub> thì trên màn xuất hiện n dao động thành phần. Muốn quan sát dạng một tín hiệu xoay chiều, đưa tín hiệu vào một kênh rồi chỉnh tần số quét bằng núm “Time/Div” sao cho màn hình xuất hiện n dao động toàn phần.</p>
+<h4>3. Dụng cụ thí nghiệm (bảng 1)</h4>
+<table><tr><th>STT</th><th>Tên dụng cụ</th><th>SL</th></tr><tr><td>1</td><td>Dao động ký hai kênh</td><td>1</td></tr><tr><td>2</td><td>Máy phát âm tần</td><td>2</td></tr><tr><td>3</td><td>Tụ điện 4 µF</td><td>1</td></tr><tr><td>4</td><td>Điện trở 10 kΩ</td><td>1</td></tr></table>
+<h4>Công thức dùng khi đo</h4>
+<div class="f">f = 1/T = 1/(m·K·α) &nbsp; (6)<br>U₁ = m₁·K₁·α₁ &nbsp; (7), &nbsp; U₂ = m₂·K₂·α₂ &nbsp; (8)<br>U<sub>x</sub> = m<sub>x</sub>·K<sub>x</sub>·α<sub>x</sub> &nbsp; (9), &nbsp; U<sub>y</sub> = m<sub>y</sub>·K<sub>y</sub>·α<sub>y</sub> &nbsp; (10)</div>
+<p>m: số vạch theo trục X ứng với 1 chu kỳ (công thức 6) hoặc số vạch theo trục Y ứng với biên độ (7–10). K: độ nhạy, là giá trị thang đo ứng với nấc mà vạch hồng của núm chỉ vào (núm 15 cho thời gian; núm 23, 26 cho biên độ). α: hệ số hiệu chỉnh độ nhạy.</p>
+<h4>5. Xử lý số liệu</h4>
+<ol><li>Từ các số liệu bảng 2, 3, 4 tính tần số của thế xoay chiều đã đo.</li><li>So sánh các kết quả thu được từ các phương pháp đo tần số bằng dao động ký.</li></ol>
+</div>
+
+<div id="t2" class="tab">
+<h4 id="sh"></h4><div id="sx"></div>
+<h4>Cách thao tác</h4>
+<ul><li>Chọn bước thực hành ở thanh dưới. Bấm một đầu cắm, rồi đầu cắm thứ hai để nối dây (cáp BNC hoặc dây kẹp). Bấm vào dây để gỡ.</li>
+<li>Mọi núm và phím đánh số như trong sách nằm ở thẻ <b>Mặt máy</b> (số trong ngoặc là số trên hình 6 của sách). Màn hình dao động ký hiện cả ở thẻ đó.</li>
+<li>Kéo từ đầu cắm này thả vào đầu cắm kia cũng nối được dây. Kéo thân thiết bị để di chuyển, Q/E để xoay; nháy đúp để xem cận cảnh.</li><li>Kéo nền để xoay camera; chuột phải hoặc Shift+kéo để dời; lăn chuột để phóng to tại con trỏ; R để đặt lại.</li></ul>
+<h4>Mục tiêu <span id="gp" style="color:var(--mu);font-weight:400"></span></h4><div id="gbar"><div></div></div><div id="goals"></div>
+<p class="kh">Mẹo: trên mô hình 3D, kéo dọc hoặc lăn chuột trên một núm để vặn; bấm các phím nhỏ để bật/tắt hoặc đổi chế độ.</p>
+<div class="row"><button id="hb">Xem các dây cần nối</button><button id="sb">Đặt núm mẫu</button></div><div id="hint" style="display:none;margin-top:6px"></div>
+</div>
+
+<div id="t3" class="tab">
+<canvas id="scr" width="480" height="384"></canvas>
+<div id="rd" style="font-size:12.5px;margin:4px 0;color:var(--mu)"></div>
+<div class="row" id="recb"></div><p id="cm" class="wr"></p>
+<h4>Dao động ký EZ OS-5030 (30 MHz; sách ghi OS-3030)</h4><div id="ctl"></div>
+<h4>Máy phát âm tần 1 (bộ dưới: núm tròn, khuếch đại, jack đỏ/đen) – tín hiệu cần đo</h4><div id="g1"></div>
+<h4>Máy phát âm tần 2 (EZ, màn số xanh, OUTPUT BNC) – máy phát chuẩn / xung vuông vào Z</h4><div id="g2"></div>
+</div>
+
+<div id="t4" class="tab"><div id="tabs4"></div><div class="row"><button id="xcp">Sao chép số liệu</button><button id="xcsv">Tải CSV</button><button id="xrs">Xóa số liệu</button></div><p id="xm" class="kh"></p></div>
+<div id="t5" class="tab"><p class="kh">Kiểm tra nhanh kiến thức của bài. Chọn đáp án để xem giải thích.</p><div id="qz"></div></div>
+</div></div>
+
+<div id="st" class="pn"><div id="msg"></div><div id="msg2"></div></div>
+
+<div id="bar" class="pn">
+<div class="g"><select id="ex" aria-label="Chọn phần thực hành"></select></div>
+<div class="g"><span>Màu dây</span><span id="cols"></span></div>
+<div class="g"><button id="demo">Lắp mẫu</button><button id="cl">Gỡ hết dây</button><button id="rbk">Mặt sau</button><button id="thm" aria-label="Đổi giao diện sáng tối">Sáng/Tối</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* LabCore – lõi dùng chung cho các bài Lab 3D (Three.js r128)
+   Camera mượt (orbit/pan/zoom tại con trỏ/focus), kéo–xoay thiết bị, dây mềm mô phỏng võng,
+   vật liệu PBR sinh thủ tục (normal/roughness map), linh kiện chi tiết (jack, BNC, núm, phích),
+   render theo yêu cầu và bộ giải mạch phức (MNA) dùng chung. */
+(function(){
+const T=THREE;
+/* ---------- Quản lý màu: hex/CSS được hiểu là sRGB (giống ColorManagement của three mới) ---------- */
+const _sh=T.Color.prototype.setHex,_ss=T.Color.prototype.setStyle;
+T.Color.prototype.setHex=function(h){_sh.call(this,h);return this.convertSRGBToLinear()};
+T.Color.prototype.setStyle=function(s){_ss.call(this,s);return this.convertSRGBToLinear()};
+const rawColor=h=>{const c=new T.Color();_sh.call(c,h);return c};
+
+const LC={T,devices:[],wires:[],P:null,dir:{},devOf:{},cbs:{}};
+let R,S,cam,cv,dirty=true,shadowDirty=true;
+const tmpV=new T.Vector3(),ray=new T.Raycaster(),ndc=new T.Vector2();
+LC.invalidate=(sh)=>{dirty=true;if(sh)shadowDirty=true};
+
+/* ---------- Texture & vật liệu thủ tục ---------- */
+function rng(seed){let s=seed>>>0||1;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)}
+function heightToNormal(h,w,H,str){const c=document.createElement('canvas');c.width=w;c.height=H;const g=c.getContext('2d'),im=g.createImageData(w,H),d=im.data;
+ for(let y=0;y<H;y++)for(let x=0;x<w;x++){const i=y*w+x,hx=h[y*w+(x+1)%w]-h[y*w+(x-1+w)%w],hy=h[((y+1)%H)*w+x]-h[((y-1+H)%H)*w+x];let nx=-hx*str,ny=-hy*str,nz=1;const l=Math.hypot(nx,ny,nz);d[i*4]=(nx/l*.5+.5)*255;d[i*4+1]=(ny/l*.5+.5)*255;d[i*4+2]=(nz/l*.5+.5)*255;d[i*4+3]=255}
+ g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+const TX={};
+function texGrain(){if(TX.grain)return TX.grain;const n=256,h=new Float32Array(n*n),r=rng(7);for(let i=0;i<n*n;i++)h[i]=r();
+ for(let k=0;k<2;k++){const o=h.slice();for(let y=0;y<n;y++)for(let x=0;x<n;x++){let s=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)s+=o[((y+dy+n)%n)*n+(x+dx+n)%n];h[y*n+x]=s/9}}
+ const nm=heightToNormal(h,n,n,6);const rc=document.createElement('canvas');rc.width=rc.height=n;const g=rc.getContext('2d'),im=g.createImageData(n,n);for(let i=0;i<n*n;i++){const v=180+h[i]*60;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}g.putImageData(im,0,0);
+ const rm=new T.CanvasTexture(rc);rm.wrapS=rm.wrapT=T.RepeatWrapping;return TX.grain={nm,rm}}
+function texBrushed(){if(TX.brush)return TX.brush;const n=256,h=new Float32Array(n*n),r=rng(11);for(let y=0;y<n;y++){let v=r();for(let x=0;x<n;x++){v=v*.97+r()*.03;h[y*n+x]=v+r()*.15}}
+ const nm=heightToNormal(h,n,n,3);const rc=document.createElement('canvas');rc.width=rc.height=n;const g=rc.getContext('2d'),im=g.createImageData(n,n);for(let i=0;i<n*n;i++){const v=110+h[i]*90;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}g.putImageData(im,0,0);
+ const rm=new T.CanvasTexture(rc);rm.wrapS=rm.wrapT=T.RepeatWrapping;return TX.brush={nm,rm}}
+const MC={};
+LC.mat={
+ plastic(hex,o){o=o||{};const k='p'+hex+(o.r||'')+(o.s||'');if(MC[k])return MC[k];const g=texGrain();return MC[k]=new T.MeshStandardMaterial({color:hex,roughness:o.r||.62,metalness:0,normalMap:g.nm,normalScale:new T.Vector2(o.s||.22,o.s||.22),roughnessMap:g.rm,envMapIntensity:.55})},
+ gloss(hex){const k='g'+hex;return MC[k]||(MC[k]=new T.MeshStandardMaterial({color:hex,roughness:.28,metalness:0,envMapIntensity:.8}))},
+ metal(hex,o){o=o||{};const k='m'+hex+(o.r||'')+(o.b?1:0);if(MC[k])return MC[k];const b=o.b?texBrushed():null;return MC[k]=new T.MeshStandardMaterial({color:hex,roughness:o.r||.32,metalness:1,envMapIntensity:1,normalMap:b?b.nm:null,normalScale:new T.Vector2(.35,.35),roughnessMap:b?b.rm:null})},
+ rubber(hex){const k='r'+hex;return MC[k]||(MC[k]=new T.MeshStandardMaterial({color:hex,roughness:.88,metalness:0,envMapIntensity:.3}))},
+ glass(){return MC.gl||(MC.gl=new T.MeshStandardMaterial({color:0xffffff,roughness:.04,metalness:0,transparent:true,opacity:.14,envMapIntensity:1.6,depthWrite:false}))},
+ dark(){return MC.dk||(MC.dk=new T.MeshStandardMaterial({color:0x050505,roughness:.9,metalness:0}))}};
+const GC={};const geo=(k,f)=>GC[k]||(GC[k]=f());
+LC.rbox=function(w,h,d,r){r=Math.min(r,Math.min(w,h,d)/2-1e-3);const n=r>.05?6:2,g=new T.BoxGeometry(w,h,d,n,n,n),p=g.attributes.position,v=new T.Vector3(),hw=w/2-r,hh=h/2-r,hd=d/2-r;
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const cx=Math.max(-hw,Math.min(hw,v.x)),cy=Math.max(-hh,Math.min(hh,v.y)),cz=Math.max(-hd,Math.min(hd,v.z));const n2=new T.Vector3(v.x-cx,v.y-cy,v.z-cz);if(n2.lengthSq()>0)n2.normalize().multiplyScalar(r);p.setXYZ(i,cx+n2.x,cy+n2.y,cz+n2.z)}g.computeVertexNormals();return g};
+const lathe=(pts,seg)=>new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),seg||28);
+const mesh=(g,m,cs)=>{const x=new T.Mesh(g,m);if(cs!==false)x.castShadow=true;x.receiveShadow=true;return x};
+/* Trục +Y là hướng đi ra khỏi mặt lắp. orient(obj, dir) xoay +Y theo dir */
+LC.orient=(o,dir)=>{o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.clone().normalize());return o};
+
+/* Ổ cắm 4 mm an toàn: đai ốc lục giác, vỏ cách điện, ống kim loại, lỗ tối */
+LC.jack=function(col,o){o=o||{};const g=new T.Group();
+ g.add(mesh(geo('jnut',()=>new T.CylinderGeometry(.17,.17,.045,6).translate(0,.022,0)),LC.mat.metal(0xb9bcc0,{r:.35})));
+ g.add(mesh(geo('jbody',()=>lathe([[.0,.04],[.135,.04],[.14,.06],[.125,.24],[.105,.27],[.07,.275],[.07,.2],[0,.2]],32)),LC.mat.gloss(col)));
+ g.add(mesh(geo('jsl',()=>lathe([[.07,.275],[.052,.275],[.048,.27],[.048,.08],[.04,.08]],20)),LC.mat.metal(0xd8d0b8,{r:.25}),false));
+ g.add(mesh(geo('jhole',()=>new T.CircleGeometry(.047,16).rotateX(-Math.PI/2).translate(0,.2,0)),LC.mat.dark(),false));return g};
+/* Cọc nối đồng thau có núm vặn khía (dây điện trở, biến thế) */
+LC.post=function(col){const g=new T.Group(),br=LC.mat.metal(col||0xc8a24a,{r:.3});
+ g.add(mesh(geo('pbase',()=>new T.CylinderGeometry(.16,.18,.05,6).translate(0,.025,0)),br));
+ g.add(mesh(geo('pkn',()=>{const q=new T.CylinderGeometry(.13,.13,.17,40,1),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),f=1+.05*Math.cos(Math.atan2(z,x)*20);p.setX(i,x*f);p.setZ(i,z*f)}q.computeVertexNormals();return q.translate(0,.14,0)}),br));
+ g.add(mesh(geo('ptop',()=>lathe([[.0,.225],[.1,.225],[.11,.235],[.06,.25],[.045,.25],[.045,.2],[0,.2]],24)),br,false));
+ g.add(mesh(geo('phole',()=>new T.CircleGeometry(.044,14).rotateX(-Math.PI/2).translate(0,.205,0)),LC.mat.dark(),false));return g};
+/* Ổ BNC */
+LC.bnc=function(){const g=new T.Group(),ch=LC.mat.metal(0xd6d6d6,{r:.18});
+ g.add(mesh(geo('bfl',()=>new T.BoxGeometry(.34,.04,.34).translate(0,.02,0)),ch));
+ g.add(mesh(geo('bbody',()=>lathe([[.0,.04],[.15,.04],[.15,.08],[.12,.09],[.12,.3],[.105,.31],[.105,.33],[.09,.33],[.09,.1],[0,.1]],32)),ch));
+ const pin=geo('bpin',()=>new T.CylinderGeometry(.022,.022,.07,8).rotateZ(Math.PI/2));[-1,1].forEach(s=>{const p=mesh(pin,ch);p.position.set(s*.14,.26,0);g.add(p)});
+ g.add(mesh(geo('bins',()=>new T.CylinderGeometry(.088,.088,.02,20).translate(0,.3,0)),LC.mat.plastic(0xf2efe6,{r:.4}),false));
+ g.add(mesh(geo('bctr',()=>new T.CylinderGeometry(.018,.018,.04,8).translate(0,.31,0)),LC.mat.metal(0xe0b84a,{r:.2}),false));return g};
+/* Núm xoay có khía, chân váy, vạch chỉ; trả về {g, rot} – rot là phần quay */
+LC.knob=function(r,col,o){o=o||{};const g=new T.Group(),rot=new T.Group();g.add(rot);const h=o.h||r*.75;
+ const k=geo('kb'+r+h,()=>{const q=new T.CylinderGeometry(r*.86,r*.92,h,56,1),p=q.attributes.position,n=Math.max(18,Math.round(r*70));for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),f=1+.04*Math.max(0,Math.cos(Math.atan2(z,x)*n));p.setX(i,x*f);p.setZ(i,z*f)}q.computeVertexNormals();return q.translate(0,h/2+r*.12,0)});
+ rot.add(mesh(k,LC.mat.plastic(col,{r:.45,s:.1})));
+ if(o.skirt!==false)rot.add(mesh(geo('ks'+r,()=>lathe([[0,0],[r*1.22,0],[r*1.22,r*.06],[r*1.05,r*.13],[r*.9,r*.14]],48)),LC.mat.plastic(o.skirtCol||0x2a2a2a,{r:.4})));
+ rot.add(mesh(geo('kc'+r+h,()=>lathe([[0,h+r*.12+r*.08],[r*.6,h+r*.12+r*.06],[r*.84,h+r*.12]],40)),LC.mat.plastic(o.capCol||col,{r:.35})));
+ const pl=mesh(geo('kp'+r+h,()=>new T.BoxGeometry(r*.1,.012,r*.75).translate(0,h+r*.2,-r*.42)),LC.mat.plastic(o.ptr||0xffffff,{r:.5}),false);rot.add(pl);
+ if(o.skirt!==false){const sp=mesh(geo('ksp'+r,()=>new T.BoxGeometry(r*.07,.01,r*.25).translate(0,r*.135,-r*1.08)),LC.mat.plastic(o.ptr||0xffffff,{r:.5}),false);rot.add(sp)}
+ return{g,rot}};
+/* Công tắc bập bênh có đèn */
+LC.rocker=function(col){const g=new T.Group();g.add(mesh(LC.rbox(.42,.08,.6,.03),LC.mat.plastic(0x1a1a1a,{r:.5})));
+ const rk=new T.Group();rk.position.y=.07;const b=mesh(LC.rbox(.34,.12,.5,.04),new T.MeshStandardMaterial({color:col,roughness:.35,metalness:0,emissive:0x000000}));rk.add(b);g.add(rk);g.userData.rk=rk;g.userData.lamp=b.material;return g};
+/* Lưới khe thông gió */
+LC.vents=function(w,d,n,col){const g=new T.Group(),m=LC.mat.plastic(col||0x1d1d1d,{r:.8}),s=w/n;for(let i=0;i<n;i++){const v=mesh(new T.BoxGeometry(s*.45,.02,d),m,false);v.position.x=-w/2+s*(i+.5);g.add(v)}return g};
+/* Bóng tiếp xúc mềm dưới thiết bị */
+function shadowTex(){if(TX.sh)return TX.sh;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,20,64,64,64);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return TX.sh=new T.CanvasTexture(c)}
+LC.contact=function(w,d){const m=new T.Mesh(new T.PlaneGeometry(w*1.35,d*1.35),new T.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false,opacity:.55,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=.004;m.renderOrder=-1;m.userData.noPick=1;return m};
+/* Nhãn in (vật liệu PBR, được chiếu sáng như mực in trên vỏ) */
+LC.print=function(draw,w,h,res){res=res||256;const c=document.createElement('canvas');c.width=res;c.height=Math.round(res*h/w);const g=c.getContext('2d');draw(g,c.width,c.height);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;
+ const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.6,metalness:0,polygonOffset:true,polygonOffsetFactor:-2}));m.userData.noPick=1;return m};
+
+/* ---------- Thiết bị: gom các mesh thêm vào scene trong khi dựng ---------- */
+let CUR=null,_add=null,_rem=null,pBefore=null;
+LC.beginDevice=function(name,o){o=o||{};CUR=new T.Group();CUR.userData.device={name,o,terms:[]};pBefore=new Set(Object.keys(LC.P||{}))};
+LC.endDevice=function(){const g=CUR;CUR=null;const bb=new T.Box3();g.updateMatrixWorld(true);
+ g.traverse(o=>{if(o.isMesh&&o.geometry&&!o.userData.noBox&&o.visible!==false&&!(o.material&&o.material.opacity===0)){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
+ const c=bb.getCenter(new T.Vector3());c.y=0;g.children.forEach(ch=>ch.position.sub(c));g.position.copy(c);const dv=g.userData.device;
+ dv.hx=(bb.max.x-bb.min.x)/2;dv.hz=(bb.max.z-bb.min.z)/2;dv.top=bb.max.y;dv.off=c.clone();
+ const sh=LC.contact(dv.hx*2,dv.hz*2);g.add(sh);
+ Object.keys(LC.P).forEach(id=>{if(!pBefore.has(id)){dv.terms.push(id);LC.devOf[id]={g,l:LC.P[id].clone().sub(c)}}});
+ _add(g);LC.devices.push(g);return g};
+LC.tp=id=>{const d=LC.devOf[id];if(d){d.g.updateMatrixWorld();return d.l.clone().applyMatrix4(d.g.matrixWorld)}return LC.P[id].clone()};
+LC.td=id=>{const d=LC.dir[id]?LC.dir[id].clone():new T.Vector3(0,1,0),o=LC.devOf[id];if(o)d.applyQuaternion(o.g.quaternion);return d};
+
+/* ---------- Dây nối mềm: mô phỏng Verlet có trọng lực, va chạm mặt bàn và nóc thiết bị ---------- */
+function floorAt(x,z,skip){let y=0;for(const g of LC.devices){if(g===skip)continue;const d=g.userData.device;tmpV.set(x,0,z).sub(g.position).applyAxisAngle(new T.Vector3(0,1,0),-g.rotation.y);if(Math.abs(tmpV.x)<d.hx-.05&&Math.abs(tmpV.z)<d.hz-.05)y=Math.max(y,d.top)}return y}
+function simCable(A,dA,B,dB,r){const lead=.34,A1=A.clone().addScaledVector(dA,lead),B1=B.clone().addScaledVector(dB,lead),L=A1.distanceTo(B1),len=L*1.12+.7,n=22,rest=len/n,p=[],q=[];
+ for(let i=0;i<=n;i++){const t=i/n,v=A1.clone().lerp(B1,t);v.y+=Math.sin(Math.PI*t)*.25;p.push(v);q.push(v.clone())}
+ const fl=v=>{const f=floorAt(v.x,v.z)+r;if(v.y<f)v.y=f};
+ for(let it=0;it<220;it++){for(let i=1;i<n;i++){const v=p[i],o=q[i],vx=(v.x-o.x)*.9,vy=(v.y-o.y)*.9,vz=(v.z-o.z)*.9;o.copy(v);v.x+=vx;v.y+=vy-.003;v.z+=vz}
+  for(let k=0;k<6;k++){for(let i=0;i<n;i++){const a=p[i],b=p[i+1],dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,d=Math.hypot(dx,dy,dz)||1e-6;if(d<=rest)continue;const f=(d-rest)/d*.5;
+    if(i>0){a.x+=dx*f;a.y+=dy*f;a.z+=dz*f}if(i+1<n){b.x-=dx*f;b.y-=dy*f;b.z-=dz*f}}
+   for(let i=1;i<n;i++)fl(p[i])}
+  for(let i=1;i<n;i++){const m=p[i-1].clone().add(p[i+1]).multiplyScalar(.5);p[i].lerp(m,.04)}}
+ for(let k=0;k<12;k++){for(let i=1;i<n;i++){const m=p[i-1].clone().add(p[i+1]).multiplyScalar(.5);p[i].lerp(m,.5);fl(p[i])}}
+ return[A.clone().addScaledVector(dA,-.02),A.clone().addScaledVector(dA,.22),...p,B.clone().addScaledVector(dB,.22),B.clone().addScaledVector(dB,-.02)]}
+function plugMesh(kind,col){const g=new T.Group();
+ if(kind==='bnc'){const ch=LC.mat.metal(0xcfcfcf,{r:.2});g.add(mesh(geo('pbn',()=>lathe([[.13,.0],[.135,.02],[.135,.2],[.1,.22],[.08,.26],[0,.26]],28)),ch));g.add(mesh(geo('pbb',()=>lathe([[.08,.24],[.085,.27],[.075,.52],[.05,.6],[.04,.6],[0,.6]],24)),LC.mat.rubber(0x161616)))}
+ else{const c=LC.mat.gloss(col);g.add(mesh(geo('ppin',()=>lathe([[0,-.2],[.03,-.19],[.036,-.12],[.03,-.05],[.036,0],[0,0]],14)),LC.mat.metal(0xd9d2b8,{r:.25}),false));
+  g.add(mesh(geo('pbody',()=>{const pts=[[0,0],[.085,0],[.09,.02]];for(let i=0;i<6;i++)pts.push([.09,.05+i*.045],[.083,.07+i*.045]);pts.push([.09,.33],[.075,.36],[.05,.44],[.04,.5],[0,.5]);return lathe(pts,26)}),c))}
+ return g}
+const cableMats={};
+LC.wire=function(a,b,col,o){o=o||{};const w={a,b,col,kind:o.kind||'banana',r:o.r||(o.kind==='bnc'?.055:.038),g:new T.Group()};w.g.userData.noPick=0;_add(w.g);w.rebuild=()=>rebuildWire(w);rebuildWire(w);LC.wires.push(w);LC.invalidate(1);return w};
+function rebuildWire(w){const g=w.g;while(g.children.length){const c=g.children.pop();if(c.userData.own)c.geometry.dispose()}
+ const A=LC.tp(w.a),B=LC.tp(w.b),dA=LC.td(w.a),dB=LC.td(w.b),ka=o=>(w.kind==='bnc'&&LC.isBNC&&LC.isBNC(o))?'bnc':'banana';
+ const pts=simCable(A,dA,B,dB,w.r),cur=new T.CatmullRomCurve3(pts,false,'centripetal');
+ const m=cableMats[w.col]||(cableMats[w.col]=new T.MeshStandardMaterial({color:w.kind==='bnc'?0x151515:w.col,roughness:.5,metalness:0,envMapIntensity:.6}));
+ const tube=new T.Mesh(new T.TubeGeometry(cur,90,w.r,10),w.kind==='bnc'?LC.mat.rubber(0x161616):m);tube.castShadow=true;tube.userData.own=1;g.add(tube);
+ [[w.a,A,dA],[w.b,B,dB]].forEach(([id,p,d])=>{const pm=plugMesh(ka(id),w.col);pm.position.copy(p);LC.orient(pm,d);g.add(pm)});
+ g.traverse(c=>c.userData.lead=w.lead||w.userLead);LC.invalidate(1)}
+LC.unwire=function(w){const i=LC.wires.indexOf(w);if(i>=0)LC.wires.splice(i,1);S.remove(w.g);w.g.traverse(c=>{if(c.userData.own)c.geometry.dispose()});LC.invalidate(1)};
+LC.tagWire=(w,lead)=>{w.userLead=lead;w.g.traverse(c=>c.userData.lead=lead)};
+function refreshWires(g){LC.wires.forEach(w=>{const a=LC.devOf[w.a],b=LC.devOf[w.b];if(!g||(a&&a.g===g)||(b&&b.g===g))rebuildWire(w)})}
+LC.refreshWires=refreshWires;
+
+/* ---------- Camera: orbit/pan/zoom mượt, giới hạn, focus ---------- */
+const C={t:new T.Vector3(),r:14,th:0,ph:.9,gt:new T.Vector3(),gr:14,gth:0,gph:.9,min:4,max:30,b:null};
+LC.cam=C;
+function applyCam(){const k=cam.aspect<1?Math.min(2.1,1.15/cam.aspect):1,e=C.r*k;cam.position.set(C.t.x+e*Math.sin(C.ph)*Math.sin(C.th),C.t.y+e*Math.cos(C.ph),C.t.z+e*Math.sin(C.ph)*Math.cos(C.th));cam.lookAt(C.t)}
+function clampGoal(){C.gr=Math.max(C.min,Math.min(C.max,C.gr));C.gph=Math.max(.1,Math.min(1.48,C.gph));const b=C.b;if(b){C.gt.x=Math.max(b[0],Math.min(b[1],C.gt.x));C.gt.z=Math.max(b[2],Math.min(b[3],C.gt.z));C.gt.y=Math.max(0,Math.min(4,C.gt.y))}}
+LC.home=()=>{const h=C.h;C.gt.copy(h.t);C.gr=h.r;C.gth=h.th;C.gph=h.ph;LC.invalidate()};
+LC.fitAll=()=>{const h=C.h;C.gt.copy(h.t);C.gr=h.r*1.08;C.gph=Math.min(C.gph,1.2);LC.invalidate()};
+LC.top=()=>{C.gph=C.gph<.3?C.h.ph:.12;C.gth=Math.round(C.gth/(Math.PI/2))*(Math.PI/2);LC.invalidate()};
+LC.zoom=f=>{C.gr*=f;clampGoal();LC.invalidate()};
+LC.focusBox=(bb,tight)=>{const c=bb.getCenter(new T.Vector3()),s=bb.getSize(new T.Vector3()),sz=Math.max(s.x,s.z*1.2,s.y*1.5);C.gt.copy(c);C.gr=Math.max(C.min,sz/(2*Math.tan(cam.fov*Math.PI/360))*(tight?.95:1.25));clampGoal();LC.invalidate()};
+LC.focus=g=>{if(!g)return;LC.focusBox(new T.Box3().setFromObject(g))};
+function stepCam(){const a=.2,d=Math.abs(C.r-C.gr)+C.t.distanceTo(C.gt)+Math.abs(C.th-C.gth)+Math.abs(C.ph-C.gph);if(d<1e-4)return false;
+ C.r+=(C.gr-C.r)*a;C.th+=(C.gth-C.th)*a;C.ph+=(C.gph-C.ph)*a;C.t.lerp(C.gt,a);applyCam();return true}
+LC.resize=()=>{const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();applyCam();LC.invalidate()};
+
+/* ---------- Nhập liệu: hover, click, kéo nối dây, kéo/xoay thiết bị, orbit, pan, zoom ---------- */
+let picks=()=>[],hoverRaf=0,lastEv=null,selDev=null;
+function setNdc(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)}
+function devAnc(o){while(o){if(o.userData&&o.userData.device)return o;o=o.parent}return null}
+LC.hit=function(e){setNdc(e);S.updateMatrixWorld();const pl=picks(),objs=pl.concat(LC.devices);const hs=ray.intersectObjects(objs,true).filter(h=>!h.object.userData.noPick&&h.object.visible);
+ for(const h of hs){const u=h.object.userData;if(u.lead||pl.includes(h.object))return{u,dev:devAnc(h.object),pt:h.point,obj:h.object}
+  if(h.object.material&&h.object.material.opacity===0)continue;return{u:null,dev:devAnc(h.object),pt:h.point,obj:h.object}}
+ return{u:null,dev:null,pt:null}};
+function groundPt(e,y){setNdc(e);const p=new T.Vector3();return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-(y||0)),p)?p:null}
+const ptrs=new Map();let st=null,pinch=null,rubber=null;
+function rubberLine(a,p){if(!rubber){rubber=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineDashedMaterial({color:0xffb000,dashSize:.12,gapSize:.08,depthTest:false}));rubber.renderOrder=9;_add(rubber)}
+ rubber.visible=!!a;if(a){rubber.geometry.setFromPoints([LC.tp(a),p]);rubber.computeLineDistances()}LC.invalidate()}
+function collide(g){const d=g.userData.device,b=C.b;if(b){g.position.x=Math.max(b[0]-1.5+d.hx,Math.min(b[1]+1.5-d.hx,g.position.x));g.position.z=Math.max(b[2]-1+d.hz,Math.min(b[3]+1-d.hz,g.position.z))}
+ for(const o of LC.devices){if(o===g||o.userData.device.o.fixed)continue;const e=o.userData.device,dx=g.position.x-o.position.x,dz=g.position.z-o.position.z,ox=d.hx+e.hx+.08-Math.abs(dx),oz=d.hz+e.hz+.08-Math.abs(dz);
+  if(ox>0&&oz>0){if(ox<oz)g.position.x+=Math.sign(dx||1)*ox;else g.position.z+=Math.sign(dz||1)*oz}}}
+LC.rotateDev=(g,a)=>{g=g||selDev;if(!g||g.userData.device.o.fixed)return;g.rotation.y+=a;const d=g.userData.device,t=d.hx;if(Math.abs(Math.round(g.rotation.y/(Math.PI/2)))%2!==Math.abs(Math.round((g.rotation.y-a)/(Math.PI/2)))%2){d.hx=d.hz;d.hz=t}collide(g);refreshWires(g);LC.invalidate(1)};
+function down(e){cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};st=null;return}
+ const h=LC.hit(e),pan=e.button===2||e.shiftKey||e.button===1;st={x:e.clientX,y:e.clientY,m:false,h,pan};
+ if(!pan&&h.u&&LC.cbs.press){const cap=LC.cbs.press(h.u,e);if(cap){st.cap=cap;return}}
+ if(!pan&&h.u&&h.u.id&&LC.cbs.connect)st.wire=h.u.id;
+ else if(!pan&&h.dev&&!h.dev.userData.device.o.fixed&&!(h.u&&(h.u.lead))){const p=groundPt(e,0);st.dev=h.dev;st.off=p?h.dev.position.clone().sub(p):new T.Vector3()}}
+function move(e){if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;C.gr*=pinch.d/d;panBy(mx-pinch.mx,my-pinch.my);pinch={d,mx,my};clampGoal();LC.invalidate();return}
+ if(st&&e.buttons){const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.m&&Math.hypot(dx,dy)>5)st.m=true;if(!st.m)return;
+  if(st.cap){st.cap.move(dx,dy,e);LC.invalidate();return}
+  if(st.wire){const h=LC.hit(e),p=h.u&&h.u.id?LC.tp(h.u.id):(h.pt||groundPt(e,.3));if(p)rubberLine(st.wire,p);LC.cbs.hover&&LC.cbs.hover(h,e);return}
+  if(st.dev){const p=groundPt(e,0);if(p){st.dev.position.x=p.x+st.off.x;st.dev.position.z=p.z+st.off.z;collide(st.dev);selDev=st.dev;refreshWires(st.dev);LC.cbs.moved&&LC.cbs.moved(st.dev)}tipAt(e,'Đang di chuyển: '+st.dev.userData.device.name);return}
+  if(st.pan)panBy(e.movementX||0,e.movementY||0);else{C.gth-=(e.movementX||0)*.0055;C.gph-=(e.movementY||0)*.0045;clampGoal()}LC.invalidate();return}
+ lastEv=e;if(!hoverRaf)hoverRaf=requestAnimationFrame(()=>{hoverRaf=0;const h=LC.hit(lastEv);LC.cbs.hover&&LC.cbs.hover(h,lastEv);if(!h.u&&h.dev&&!h.dev.userData.device.o.fixed){tipAt(lastEv,h.dev.userData.device.name+' · kéo để di chuyển, nháy đúp để xem gần');cv.style.cursor='grab'}LC.invalidate()})}
+function panBy(dx,dy){const s=C.r*.0016,f=new T.Vector3(Math.sin(C.th),0,Math.cos(C.th)),rt=new T.Vector3(Math.cos(C.th),0,-Math.sin(C.th));C.gt.addScaledVector(rt,-dx*s).addScaledVector(f,-dy*s);clampGoal()}
+function up(e){ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}const s=st;st=null;if(!s)return;
+ if(s.cap){s.cap.end&&s.cap.end(s.m);return}
+ if(s.wire){rubberLine(null);if(s.m){const h=LC.hit(e);if(h.u&&h.u.id&&h.u.id!==s.wire){LC.cbs.connect(s.wire,h.u.id);return}return}}
+ if(s.dev&&s.m){if(LC.cbs.dropped){LC.cbs.dropped(s.dev);collide(s.dev);refreshWires(s.dev)}LC.invalidate(1);return}
+ if(s.m||e.button===2)return;const h=LC.hit(e);if(h.dev)selDev=h.dev;LC.cbs.click&&LC.cbs.click(h.u,e,h)}
+function wheel(e){e.preventDefault();if(LC.cbs.wheel){const h=LC.hit(e);if(h.u&&LC.cbs.wheel(h.u,e))return}
+ const f=Math.pow(1.0018,Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?33:1)))),h=LC.hit(e),p=h.pt||groundPt(e,0);
+ if(p&&f<1){C.gt.lerp(p,(1-f)*.9)}C.gr*=f;clampGoal();LC.invalidate()}
+function dbl(e){const h=LC.hit(e);if(h.dev)LC.focus(h.dev);else LC.fitAll()}
+const tipEl=()=>document.getElementById('tip');
+function tipAt(e,t){const tp=tipEl();if(!tp)return;tp.style.display=t?'block':'none';if(t){tp.textContent=t;tp.style.left=Math.min(innerWidth-tp.offsetWidth-8,e.clientX+14)+'px';tp.style.top=e.clientY+12+'px'}}
+LC.tip=tipAt;
+
+/* ---------- Khởi tạo & vòng lặp render theo yêu cầu ---------- */
+LC.setup=function(o){R=o.R;S=o.S;cam=o.cam;cv=R.domElement;LC.P=o.P;picks=o.picks;C.b=o.bounds;C.min=o.min||4;C.max=o.max||30;
+ const h=o.home;C.h={t:new T.Vector3(...h.t),r:h.r,th:h.th||0,ph:h.ph};C.t.copy(C.h.t);C.gt.copy(C.h.t);C.r=C.gr=h.r;C.th=C.gth=C.h.th;C.ph=C.gph=h.ph;
+ R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=o.exposure||1.05;R.shadowMap.type=T.PCFSoftShadowMap;
+ _add=S.add.bind(S);_rem=S.remove.bind(S);
+ S.add=function(...a){if(CUR&&a[0]&&!a[0].userData.toScene)return CUR.add(...a);return _add(...a)};
+ S.remove=function(...a){a.forEach(x=>{if(x.parent===S)_rem(x);else if(x.parent)x.parent.remove(x)});return S};
+ cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',wheel,{passive:false});cv.addEventListener('dblclick',dbl);cv.addEventListener('contextmenu',e=>e.preventDefault());
+ cv.addEventListener('pointerleave',()=>{const t=tipEl();if(t)t.style.display='none'});
+ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(k==='r')LC.home();else if(k==='f')LC.focus(selDev);else if(k==='q')LC.rotateDev(null,Math.PI/2);else if(k==='e')LC.rotateDev(null,-Math.PI/2);else if(k==='t')LC.top();else if(k==='+'||k==='=')LC.zoom(.85);else if(k==='-')LC.zoom(1.15)});
+ ['input','change','click','keydown'].forEach(t=>document.addEventListener(t,()=>LC.invalidate(),true));
+ addEventListener('resize',LC.resize);applyCam()};
+/* Hoàn thiện vật liệu sau khi dựng: texture màu sRGB, nhãn/màn hình phẳng → PBR (trừ màn phát sáng) */
+LC.finalize=function(){S.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach((m,i)=>{if(!m)return;
+  if(m.map&&m.map.encoding!==T.sRGBEncoding){m.map.encoding=T.sRGBEncoding;m.needsUpdate=true}
+  if(m.isMeshBasicMaterial&&m.map){if(o.userData.glow){m.toneMapped=false;return}const n=new T.MeshStandardMaterial({map:m.map,transparent:m.transparent,roughness:.55,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,envMapIntensity:.4});o.material=n}})});
+ S.traverse(o=>{if(o.isDirectionalLight)o.intensity*=2.3;else if(o.isHemisphereLight)o.intensity*=1.5;else if(o.isAmbientLight)o.intensity*=.9});LC.invalidate(1)};
+LC.bg=(hex)=>{S.background=rawColor(hex);LC.invalidate()};
+LC.start=function(o){o=o||{};let last=performance.now();R.shadowMap.autoUpdate=false;
+ (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;let mv=stepCam();if(o.frame&&o.frame(dt))mv=true;
+  if(mv||dirty||o.continuous){if(shadowDirty){R.shadowMap.needsUpdate=true;shadowDirty=false}R.render(S,cam);dirty=false}})(last)};
+/* Thanh công cụ camera dùng chung */
+LC.toolbar=function(host){const d=document.createElement('div');d.className='g';d.innerHTML='<button data-a="home" title="Đặt lại góc nhìn (R)">⟲ Đặt lại</button><button data-a="fit" title="Xem toàn bộ bàn thí nghiệm">⛶ Toàn cảnh</button><button data-a="near" title="Xem cận cảnh thiết bị vừa chọn (F, hoặc nháy đúp)">🔍 Cận cảnh</button><button data-a="top" title="Nhìn từ trên xuống (T)">⊤ Trên xuống</button><button data-a="rot" title="Xoay thiết bị vừa chọn 90° (Q/E)">↻ Xoay TB</button><button data-a="in" aria-label="Phóng to">+</button><button data-a="out" aria-label="Thu nhỏ">–</button>';
+ d.onclick=e=>{const a=e.target.dataset.a;if(a==='home')LC.home();else if(a==='fit')LC.fitAll();else if(a==='near'){if(selDev)LC.focus(selDev);else LC.zoom(.6)}else if(a==='top')LC.top();else if(a==='rot')LC.rotateDev(null,-Math.PI/2);else if(a==='in')LC.zoom(.82);else if(a==='out')LC.zoom(1.2)};host.appendChild(d);return d};
+
+/* ---------- Giải mạch: phân tích nút cải biên (MNA) số phức, dùng chung cho DC/AC ---------- */
+LC.solveAC=function(net){/* net:{nodes:[ids], ref, R:[[a,b,ohm]], C:[[a,b,F]], V:[[a,b,amp,rs]], K:{coils:[[a,b,R]],L:[[...]]}, w} */
+ const ids=[...new Set(net.nodes)],ix={};let n=0;ids.forEach(x=>{if(x!==net.ref)ix[x]=n++});const nv=n,Vs=net.V||[],Kc=net.K?net.K.coils:[],N=nv+Vs.length+Kc.length,w=net.w||0;
+ const Ar=[],Ai=[];for(let i=0;i<N;i++){Ar.push(new Float64Array(N+2));Ai.push(new Float64Array(N+2))}
+ const Y=(a,b,gr,gi)=>{const p=ix[a],q=ix[b];if(p!==undefined){Ar[p][p]+=gr;Ai[p][p]+=gi}if(q!==undefined){Ar[q][q]+=gr;Ai[q][q]+=gi}if(p!==undefined&&q!==undefined){Ar[p][q]-=gr;Ai[p][q]-=gi;Ar[q][p]-=gr;Ai[q][p]-=gi}};
+ for(let i=0;i<nv;i++)Ar[i][i]+=1e-11;
+ (net.R||[]).forEach(([a,b,r])=>{if(a!==b)Y(a,b,1/Math.max(r,1e-6),0)});(net.C||[]).forEach(([a,b,c])=>{if(a!==b)Y(a,b,0,w*c)});
+ Vs.forEach(([a,b,amp],k)=>{const r=nv+k,p=ix[a],q=ix[b];if(p!==undefined){Ar[p][r]+=1;Ar[r][p]+=1}if(q!==undefined){Ar[q][r]-=1;Ar[r][q]-=1}Ar[r][r]-=(Vs[k][3]||0);Ar[r][N]=amp});
+ Kc.forEach(([a,b,rr],k)=>{const r=nv+Vs.length+k,p=ix[a],q=ix[b];if(p!==undefined){Ar[p][r]+=1;Ar[r][p]+=1}if(q!==undefined){Ar[q][r]-=1;Ar[r][q]-=1}Ar[r][r]-=rr;Kc.forEach((_,j)=>{Ai[r][nv+Vs.length+j]-=w*net.K.L[k][j]})});
+ for(let c=0;c<N;c++){let p=c,bm=0;for(let r=c;r<N;r++){const m=Ar[r][c]*Ar[r][c]+Ai[r][c]*Ai[r][c];if(m>bm){bm=m;p=r}}if(bm<1e-30)continue;[Ar[c],Ar[p]]=[Ar[p],Ar[c]];[Ai[c],Ai[p]]=[Ai[p],Ai[c]];
+  const dr=Ar[c][c],di=Ai[c][c],dd=dr*dr+di*di;for(let r=0;r<N;r++){if(r===c)continue;const xr=Ar[r][c],xi=Ai[r][c];if(!xr&&!xi)continue;const mr=(xr*dr+xi*di)/dd,mi=(xi*dr-xr*di)/dd;
+   for(let k=c;k<=N;k++){const ar=Ar[c][k],ai=Ai[c][k];if(!ar&&!ai)continue;Ar[r][k]-=mr*ar-mi*ai;Ai[r][k]-=mr*ai+mi*ar}}}
+ const x=[];for(let i=0;i<N;i++){const dr=Ar[i][i],di=Ai[i][i],dd=dr*dr+di*di||1e-30,br=Ar[i][N],bi=Ai[i][N];x.push([(br*dr+bi*di)/dd,(bi*dr-br*di)/dd])}
+ const v=id=>id===net.ref||ix[id]===undefined?[0,0]:x[ix[id]];
+ return{v,vd:(a,b)=>{const p=v(a),q=v(b);return[p[0]-q[0],p[1]-q[1]]},iV:k=>x[nv+k],iK:k=>x[nv+Vs.length+k]}};
+LC.cabs=z=>Math.hypot(z[0],z[1]);LC.carg=z=>Math.atan2(z[1],z[0]);
+window.LabCore=LC})();
+
+</script>
+<script>
+const T=THREE,$=i=>document.getElementById(i),f2=(x,d=2)=>x.toFixed(d).replace('.',','),LC=LabCore;
+const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const S=new T.Scene();
+const cam=new T.PerspectiveCamera(40,1,.1,140);
+function setCam(){LC.invalidate()}function resize(){LC.resize()}
+S.add(new T.AmbientLight(0xffffff,.22));S.add(new T.HemisphereLight(0xfff6e5,0xb9b2a0,.42));
+const dl=new T.DirectionalLight(0xffffff,.7);dl.position.set(-6,14,9);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);dl.shadow.bias=-.0004;dl.shadow.normalBias=.02;dl.shadow.radius=3;
+Object.assign(dl.shadow.camera,{left:-18,right:18,top:12,bottom:-12});S.add(dl);
+const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.1,envMapIntensity:.4},o||{}));
+try{const pm=new T.PMREMGenerator(R),es=new T.Scene();es.add(new T.Mesh(new T.BoxGeometry(60,30,60),new T.MeshBasicMaterial({color:0x8d8b86,side:T.BackSide})));
+[[0,14,0,26,26,0xffffff,5,-Math.PI/2],[-18,9,6,10,14,0xfff0d8,3,Math.PI/2],[18,7,-8,8,12,0xdde9ff,2,-Math.PI/2]].forEach(p=>{const m=new T.Mesh(new T.PlaneGeometry(p[3],p[4]),new T.MeshBasicMaterial({color:new T.Color(p[5]).multiplyScalar(p[6]),side:T.DoubleSide}));m.position.set(p[0],p[1],p[2]);if(!p[0]&&p[1]==14)m.rotation.x=Math.PI/2;else m.rotation.y=p[7];es.add(m)});
+S.environment=pm.fromScene(es,.03).texture;pm.dispose()}catch(e){}
+let wallM=null;
+function grime(base,w,h,seed,amt){w=w||256;h=h||256;amt=amt||1;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,w,h);let s=seed||1;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+for(let i=0;i<900*amt;i++){g.fillStyle='rgba('+(rnd()<.5?'0,0,0':'255,255,255')+','+(rnd()*.05)+')';g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2)}
+for(let i=0;i<14*amt;i++){g.strokeStyle='rgba(60,50,30,'+(.04+rnd()*.07)+')';g.lineWidth=.5+rnd();g.beginPath();const x=rnd()*w,y=rnd()*h;g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*60,y+(rnd()-.5)*30);g.stroke()}
+const gr=g.createRadialGradient(w/2,h/2,w*.3,w/2,h/2,w*.75);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(90,70,30,'+(.12*amt)+')');g.fillStyle=gr;g.fillRect(0,0,w,h);
+const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
+function shellM(hex,seed,rx,ry){const t=grime(hex,256,256,seed);t.repeat.set(rx||3,ry||2);return new T.MeshStandardMaterial({map:t,roughness:.55,metalness:.04,envMapIntensity:.35})}
+function rbox(w,h,d,r){const n=r>.05?6:2,g=new T.BoxGeometry(w,h,d,n,n,n),p=g.attributes.position,v=new T.Vector3(),hw=w/2-r,hh=h/2-r,hd=d/2-r;
+for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const cx=Math.max(-hw,Math.min(hw,v.x)),cy=Math.max(-hh,Math.min(hh,v.y)),cz=Math.max(-hd,Math.min(hd,v.z));const n2=new T.Vector3(v.x-cx,v.y-cy,v.z-cz);if(n2.lengthSq()>0)n2.normalize().multiplyScalar(r);p.setXYZ(i,cx+n2.x,cy+n2.y,cz+n2.z)}g.computeVertexNormals();return g}
+function box(w,h,d,c,x,y,z){const r=Math.min(.12,Math.min(w,h,d)/4),m=new T.Mesh(r>.012?rbox(w,h,d,r):new T.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;S.add(m);return m}
+function cyl(r,h,c,x,y,z,seg=20){const m=new T.Mesh(new T.CylinderGeometry(r,r,h,seg),M(c));m.position.set(x,y,z);m.castShadow=true;S.add(m);return m}
+function lbl(t,x,y,z,w,h,fg,bg,fs=.6){const c=document.createElement('canvas');c.width=256;c.height=Math.round(256*h/w);const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,c.width,c.height)}g.fillStyle=fg;g.font='bold '+Math.round(c.height*fs)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,c.height/2+2);const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);S.add(m);return m}
+{const tb=box(46,.4,22,0xd9d3c2,0,-.2,0),tt=grime('#d3cdbb',512,512,7,1.4);tt.repeat.set(5,3);tb.material=new T.MeshStandardMaterial({map:tt,roughness:.5,metalness:.02,envMapIntensity:.35});
+const wt=grime('#ebe4d2',512,512,11,.6);wt.repeat.set(4,2);wallM=new T.MeshStandardMaterial({map:wt,roughness:.95});const wl=new T.Mesh(new T.PlaneGeometry(70,28),wallM);wl.position.set(0,13.6,-11.4);wl.receiveShadow=true;S.add(wl)}
+const pick=[],P={},caps={},ring={};
+LC.setup({R,S,cam,P,picks:()=>pick.concat(leads.flatMap(l=>l.w.g.children)),bounds:[-20,20,-9,9],home:{t:[-2.2,1.2,-.5],r:24,th:0,ph:.85},min:3,max:40});
+LC.isBNC=id=>['CH1','CH2','Z','G2'].includes(id);
+const ringG=new T.TorusGeometry(.26,.03,8,28).rotateX(Math.PI/2);
+function mkRing(id,pos,dir){const rg=new T.Mesh(ringG,new T.MeshBasicMaterial({color:0xffd000,depthTest:false,transparent:true}));rg.position.copy(pos);if(dir)LC.orient(rg,dir);rg.visible=false;rg.renderOrder=6;rg.userData.noPick=1;rg.userData.noBox=1;S.add(rg);ring[id]=rg}
+const NAME={P:'Dao động ký – chốt 17 (PROBE ADJ, 0,5 Vp-p, 1 kHz)',CH1:'Dao động ký – chốt 24 (CH I, kênh X)',CH2:'Dao động ký – chốt 22 (CH II, kênh Y)',Z:'Dao động ký – chốt 31 (EXT BLANKING INPUT, Z)',GND:'Dao động ký – chốt đất',G1:'Máy phát 1 (bộ dưới) – OUT +',G1n:'Máy phát 1 (bộ dưới) – OUT –',G2:'Máy phát 2 (EZ) – OUTPUT',G2n:'Máy phát 2 (EZ) – đất',C1:'Tụ 4 µF – đầu 1',C2:'Tụ 4 µF – đầu 2',R1:'Điện trở 10 kΩ – đầu 1',R2:'Điện trở 10 kΩ – đầu 2'};
+function term(id,x,y,z,col,lt,lz){cyl(.17,.14,0x222222,x,y+.07,z);caps[id]=cyl(.11,.1,col,x,y+.19,z);
+const h=new T.Mesh(new T.CylinderGeometry(.26,.26,.5,10),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));h.position.set(x,y+.25,z);h.userData.id=id;S.add(h);pick.push(h);P[id]=new T.Vector3(x,y+.22,z);
+lbl(lt||id,x,y+.02,z+(lz===undefined?.55:lz),1.1,.3,'#222')}
+
+// Dao động ký EZ OS-5030 (theo ảnh thiết bị)
+function lblv(t,x,y,z,w,h,fg,bg,fs=.6){const c=document.createElement('canvas');c.width=256;c.height=Math.round(256*h/w);const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,c.width,c.height)}g.fillStyle=fg;g.font='bold '+Math.round(c.height*fs)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,c.height/2+2);const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true}));m.position.set(x,y,z);S.add(m);return m}
+function termH(id,x,y,z,col,lt,back){const dir=new T.Vector3(0,0,back?-1:1),bn=LC.isBNC(id),j=bn?LC.bnc():LC.jack(col==0xd32020?0xd32020:col==0x222222?0x1a1a1a:0x6a6a6a);LC.orient(j,dir);j.position.set(x,y,z);S.add(j);
+const pos=new T.Vector3(x,y,z+(back?-1:1)*(bn?.33:.2));
+const h=new T.Mesh(new T.SphereGeometry(.34,10,8),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));h.position.copy(pos);h.userData.id=id;S.add(h);pick.push(h);P[id]=pos.clone();LC.dir[id]=dir;mkRing(id,pos,dir);
+if(lt){const l=lblv(lt,x,y-.5,z+(back?-.05:.05),1.5,.26,'#333');if(back)l.rotation.y=Math.PI}}
+LC.beginDevice('Dao động ký EZ OS-5030');
+const SX=7,SZ=-5,FZ=SZ+2.3;
+box(9.6,4.2,4.4,0xe2ded0,SX,2.1,SZ).material=shellM('#e4dfce',3);box(9.6,.5,4.6,0xd6d2c4,SX,4.45,SZ-.1).material=shellM('#d9d4c4',5);
+box(.3,.3,3.8,0xc9c4b4,SX-4.9,.5,SZ+.6);box(.3,.3,3.8,0xc9c4b4,SX+4.9,.5,SZ+.6);box(10,.3,.3,0xc9c4b4,SX,.5,SZ+2.5);
+box(9.4,3.9,.1,0xe9e5d8,SX,2.1,FZ).material=shellM('#ece7d7',4,2,1);box(4.5,3.7,.12,0x6b685f,SX-2.5,2.55,FZ+.05).material=M(0x77746a,{roughness:.45,metalness:.2});
+const scr=$('scr'),sx=scr.getContext('2d'),stx=new T.CanvasTexture(scr);
+const sp=new T.Mesh(new T.PlaneGeometry(4.2,3.36),new T.MeshBasicMaterial({map:stx}));sp.position.set(SX-2.5,2.55,FZ+.12);S.add(sp);sp.userData.glow=1;
+const KN=[],BT=[],hitM=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+function kn(x,y,r,c,l,key){const grp=new T.Group();grp.position.set(x,y,FZ+.2);const kg=new T.CylinderGeometry(r,r,.3,48,1),kp=kg.attributes.position,kq=Math.max(16,Math.round(r*60));for(let i=0;i<kp.count;i++){const x=kp.getX(i),z=kp.getZ(i),f=1+.045*Math.cos(Math.atan2(z,x)*kq);kp.setX(i,x*f);kp.setZ(i,z*f)}kg.computeVertexNormals();
+const k=new T.Mesh(kg,M(c,{metalness:.5,roughness:.38}));k.rotation.x=Math.PI/2;k.castShadow=true;grp.add(k);const sk=cyl(r*1.18,.06,0x2a2a28,0,0,-.13,32);sk.rotation.x=Math.PI/2;grp.add(sk);grp.add(box(.06,r*.9,.08,0x222222,0,r*.45,.18));S.add(grp);if(l)lblv(l,x,y+r+.28,FZ+.07,1.1,.24,'#444');
+if(key){const h=new T.Mesh(new T.CylinderGeometry(r*1.2,r*1.2,.6,16),hitM);h.rotation.x=Math.PI/2;h.position.set(x,y,FZ+.35);h.userData.knob=KN.length;S.add(h);pick.push(h);KN.push({key,grp,x,y,r})}}
+function bt(x,y,key,lab,cyc){const m=box(.8,.26,.14,0xbdbdb0,x,y,FZ+.1);m.userData.btn=BT.length;pick.push(m);lblv(lab,x,y-.27,FZ+.07,1,.22,'#444');BT.push({key,m,cyc})}
+kn(SX-.1,3.55,.26,0xeeeeee,'INTEN','inten');kn(SX-.1,2.75,.26,0xeeeeee,'FOCUS','focus');kn(SX+.9,3.55,.26,0xeeeeee,'POSITION','pos1');kn(SX+1.9,3.55,.26,0xeeeeee,'POSITION','pos2');
+kn(SX+3,3.55,.26,0xeeeeee,'TRIG LEVEL');kn(SX+3.8,3.55,.26,0xeeeeee,'◄► POSITION','posH');kn(SX+4.5,3.55,.26,0xeeeeee,'VARIABLE','v12');
+kn(SX+.9,1.95,.5,0xf4f4f0,'VOLTS/DIV','vd1');kn(SX+2.3,1.95,.5,0xf4f4f0,'VOLTS/DIV','vd2');kn(SX+3.9,1.9,.65,0xf4f4f0,'TIME/DIV','td');
+kn(SX+1.6,1.05,.2,0xd8d8d0,null,'a1');kn(SX+3.1,1.05,.2,0xd8d8d0,null,'a2');
+bt(SX+1.4,3.05,'mode5','5 MODE',1);bt(SX+2.4,3.05,'mag10','11 ×10');bt(SX+3.4,3.05,'var13','13 VAR');bt(SX+4.4,3.05,'mode14','14 MODE',1);
+bt(SX+4.45,.6,'pw','16 POWER');
+lblv('EZ   OSCILLOSCOPE   OS-5030   30 MHz',SX-2.5,.95,FZ+.07,4.2,.3,'#555');
+termH('P',SX-4.1,.75,FZ-.1,0x555555,'17 PROBE');termH('GND',SX-2.9,.75,FZ-.1,0x222222,'GND');
+termH('CH1',SX+.9,.75,FZ-.1,0xb8b8b8,'24 CH I');termH('CH2',SX+2.3,.75,FZ-.1,0xb8b8b8,'22 CH II');
+termH('Z',SX+3.8,2.4,SZ-2.2,0xb8b8b8,'31 Z (mặt sau)',true);
+
+// Chi tiết dao động ký: khe thông gió, kính màn hình, vạch chia quanh núm, đèn nguồn
+for(let i=0;i<18;i++)box(.1,.02,2.2,0x5a564c,SX-4.3+i*.26,4.71,SZ-.1);
+{const gl=new T.Mesh(new T.PlaneGeometry(4.2,3.36),new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.09,roughness:.04,metalness:.3,depthWrite:false}));gl.position.set(SX-2.5,2.55,FZ+.16);S.add(gl)}
+{const c=document.createElement('canvas');c.width=940;c.height=390;const g=c.getContext('2d'),X=x=>(x-(SX-4.7))*100,Y=y=>(4.05-y)*100;g.strokeStyle='rgba(70,66,56,.75)';g.fillStyle='rgba(70,66,56,.85)';g.lineWidth=2;
+const rr=(x0,y0,x1,y1,t)=>{g.beginPath();g.roundRect?g.roundRect(X(x0),Y(y1),X(x1)-X(x0),Y(y0)-Y(y1),8):g.rect(X(x0),Y(y1),X(x1)-X(x0),Y(y0)-Y(y1));g.stroke();g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(t,(X(x0)+X(x1))/2,Y(y0)-5)};
+rr(SX+.35,1.3,SX+2.9,3.95,'VERTICAL');rr(SX+2.95,1.05,SX+4.7,3.95,'HORIZONTAL · TRIGGER');
+const NT={td:18,vd1:10,vd2:10};KN.forEach(k=>{const n=NT[k.key]||11;g.lineWidth=1.5;for(let i=0;i<n;i++){const t=2.3-4.6*i/(n-1),r0=k.r*1.3,r1=r0+(i%5==0||n<12?.13:.08),dx=-Math.sin(t),dy=-Math.cos(t),cx=X(k.x),cy=Y(k.y);g.beginPath();g.moveTo(cx+dx*r0*100,cy+dy*r0*100);g.lineTo(cx+dx*r1*100,cy+dy*r1*100);g.stroke()}});
+const tx=new T.CanvasTexture(c);tx.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(9.4,3.9),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));m.position.set(SX,2.1,FZ+.057);S.add(m)}
+const ledM=new T.MeshBasicMaterial({color:0x173317});{const l=new T.Mesh(new T.SphereGeometry(.07,10,8),ledM);l.position.set(SX+3.85,.62,FZ+.1);S.add(l)}
+LC.endDevice();
+LC.beginDevice('Máy phát âm tần (2 máy xếp chồng)');
+// Hai máy phát: dưới = máy phát 1 (núm tròn + khuếch đại), trên = máy phát 2 (EZ, màn số xanh)
+const GX=-8.8,gcv={},gtx={};
+box(4.8,1.4,2.8,0xd8d4c6,GX,.7,-4.2).material=shellM('#d9d5c7',8);box(4.8,1.5,2.6,0xe6e2d4,GX,2.15,-4.3).material=shellM('#e7e3d5',9);
+{const hm=M(0xa9a9a4,{metalness:.85,roughness:.32});[-2,2].forEach(dx=>box(.18,.5,.2,0x999999,GX+dx,3.15,-4.3).material=hm);box(4.2,.14,.22,0x999999,GX,3.42,-4.3).material=hm;
+[-2,2].forEach(dx=>[-.9,.9].forEach(dz=>{const f=cyl(.16,.12,0x1a1a1a,GX+dx,-.0,-4.2+dz,14);f.position.y=.04}))}
+gcv[1]=document.createElement('canvas');gcv[1].width=256;gcv[1].height=256;gtx[1]=new T.CanvasTexture(gcv[1]);
+gcv[2]=document.createElement('canvas');gcv[2].width=256;gcv[2].height=80;gtx[2]=new T.CanvasTexture(gcv[2]);
+const d1=new T.Mesh(new T.PlaneGeometry(1.7,1.7),new T.MeshBasicMaterial({map:gtx[1]}));d1.position.set(GX-1.3,.75,-2.78);S.add(d1);
+const d2=new T.Mesh(new T.PlaneGeometry(2.6,.82),new T.MeshBasicMaterial({map:gtx[2]}));d2.position.set(GX-.4,2.45,-2.98);S.add(d2);
+d2.userData.glow=1;
+for(let i=0;i<8;i++)box(.28,.2,.2,0xc9c5b6,GX-2+i*.55,1.85,-2.95);
+box(.3,.45,.15,0xd32020,GX+.2,.9,-2.75);lblv('Amplifier',GX+.6,1.3,-2.77,1.2,.24,'#444');
+lblv('EZ  FUNCTION GENERATOR',GX-.3,2.95,-2.97,3,.25,'#555');
+termH('G2',GX-2,2.05,-3,0xc8c8c8,'OUTPUT');termH('G2n',GX-1.1,1.55,-3,0x222222,'⏚');
+termH('G1',GX+1.1,.45,-2.8,0xd32020,'OUT +');termH('G1n',GX+1.9,.45,-2.8,0x222222,'OUT –');
+LC.endDevice();
+
+// Bảng cắm lưới lỗ, tụ 4 µF và điện trở 10 kΩ
+const BX=-3.2,BZ=2.0;box(8.6,.4,5.2,0xe4e0d3,BX,.2,BZ);
+(function(){const c=document.createElement('canvas');c.width=516;c.height=336;const g=c.getContext('2d');g.fillStyle='#e8e4d7';g.fillRect(0,0,516,336);
+for(let i=0;i<6;i++)for(let j=0;j<4;j++){const x=i*86+6,y=j*84+4;g.strokeStyle='#b9b4a4';g.lineWidth=2;g.strokeRect(x,y,80,78);g.fillStyle='#5a5648';for(let a=0;a<3;a++)for(let b=0;b<3;b++){g.beginPath();g.arc(x+16+a*24,y+15+b*24,4,0,7);g.fill()}
+g.strokeStyle='#bdb8a8';g.lineWidth=1;g.beginPath();g.moveTo(x+16,y+15);g.lineTo(x+64,y+15);g.moveTo(x+16,y+39);g.lineTo(x+64,y+39);g.moveTo(x+16,y+63);g.lineTo(x+64,y+63);g.moveTo(x+16,y+15);g.lineTo(x+16,y+63);g.moveTo(x+40,y+15);g.lineTo(x+40,y+63);g.moveTo(x+64,y+15);g.lineTo(x+64,y+63);g.stroke()}
+const m=new T.Mesh(new T.PlaneGeometry(8.4,5.1),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));m.rotation.x=-Math.PI/2;m.position.set(BX,.41,BZ);S.add(m)})();
+const HP={},holeG=new T.CylinderGeometry(.16,.16,.3,8),LEG={},pins=[];
+for(let j=0;j<4;j++)for(let i=0;i<6;i++)for(let a=0;a<3;a++)for(let b=0;b<3;b++){const id='H'+(j*6+i)+'_'+a+'_'+b,x=BX-4.2+(i*86+22+a*24)/516*8.4,z=BZ-2.55+(j*84+19+b*24)/336*5.1,h=new T.Mesh(holeG,hitM);h.position.set(x,.55,z);h.userData.id=id;S.add(h);pick.push(h);P[id]=new T.Vector3(x,.42,z);HP[id]=[x,z]}
+const COMP=[{a:'C1',b:'C2',t:'4 µF',hx:BX-2.5,col:0x1a3a8a},{a:'R1',b:'R2',t:'10 kΩ',hx:BX+1.5,col:0x7a4a14}];
+COMP.forEach(cp=>{[[cp.a,-.8,0xd32020],[cp.b,.8,0x1e66d0]].forEach(([id,dx,col])=>{const x=cp.hx+dx,z=5.8,g=new T.Group();g.position.set(x,0,z);g.add(cyl(.17,.14,0x222222,0,.07,0,14));const cap=cyl(.11,.1,col,0,.19,0,12);g.add(cap);S.add(g);caps[id]=cap;
+const h=new T.Mesh(new T.CylinderGeometry(.26,.26,.5,10),hitM);h.position.set(x,.25,z);h.userData.id=id;S.add(h);pick.push(h);P[id]=new T.Vector3(x,.22,z);LEG[id]={g,h,pos:[x,z,0],home:[x,z],hole:null,cp};lbl(id,x,.02,z+.55,1.1,.3,'#222')});
+cp.body=new T.Group();cp.body.add(box(.9,.42,.55,cp.col,0,0,0));cp.body.add(lbl(cp.t,0,.23,0,.9,.3,'#fff'));S.add(cp.body);cp.seg=cyl(.035,1,0x999999,0,0,0,6)});
+function layoutComp(cp){const A=LEG[cp.a].pos,B=LEG[cp.b].pos,d=Math.hypot(A[0]-B[0],A[2-1]-B[1]),rot=-Math.atan2(B[1]-A[1],B[0]-A[0]),y=Math.max(A[2],B[2])+.55,mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2;
+cp.body.position.set(mx,y,mz);cp.body.rotation.y=rot;cp.seg.position.set(mx,y-.1,mz);cp.seg.rotation.set(0,rot,Math.PI/2);cp.seg.scale.set(1,Math.max(.1,d),1)}
+function plug(leg,hole){const i=pins.findIndex(q=>q.leg==leg);if(i>=0)pins.splice(i,1);pins.push({leg,hole});const L=LEG[leg],p=HP[hole];L.pos=[p[0],p[1],.41];L.hole=hole;L.g.position.set(p[0],.41,p[1]);L.h.position.set(p[0],.66,p[1]);P[leg].set(p[0],.63,p[1]);layoutComp(L.cp)}
+function unplug(leg){const i=pins.findIndex(q=>q.leg==leg);if(i>=0)pins.splice(i,1);const L=LEG[leg],h=L.home;L.pos=[h[0],h[1],0];L.hole=null;L.g.position.set(h[0],0,h[1]);L.h.position.set(h[0],.25,h[1]);P[leg].set(h[0],.22,h[1]);layoutComp(L.cp)}
+function clearPins(){Object.keys(LEG).forEach(unplug)}
+COMP.forEach(layoutComp);
+const mark=new T.Mesh(new T.CylinderGeometry(.22,.22,.04,16),new T.MeshBasicMaterial({color:0xffd000}));mark.visible=false;S.add(mark);
+const nd=x=>x[0]=='H'?'B'+x.slice(1).split('_')[0]:x;
+function holeName(id){const p=id.slice(1).split('_'),b=+p[0];return 'Bảng cắm – ô '+(b+1)+' (hàng '+(Math.floor(b/6)+1)+', cột '+(b%6+1)+'), lỗ '+(+p[1]*3+ +p[2]+1)+'/9 (9 lỗ cùng ô được nối với nhau)'}
+
+// Dây nối: cáp đồng trục BNC (đen, dày) hoặc dây phích chuối mềm
+const leads=[];let sel=null,lc='#d32f2f',hov=null;
+const COLS=['#d32f2f','#222222','#1976d2','#2e9d4f','#e0b400'];
+function addLead(a,b,col,quiet){if(a===b||leads.length>=18||leads.some(l=>(l.a==a&&l.b==b)||(l.a==b&&l.b==a)))return;
+const bn=LC.isBNC(a)||LC.isBNC(b),l={a,b,col};l.w=LC.wire(a,b,new T.Color(col).getHex(),{kind:bn?'bnc':'banana'});LC.tagWire(l.w,l);leads.push(l);if(!quiet)update()}
+function rmLead(l){LC.unwire(l.w);leads.splice(leads.indexOf(l),1);update()}
+function clearLeads(){while(leads.length)LC.unwire(leads.pop().w);clearPins();update()}
+
+// Các phần thực hành
+const EX=[
+{n:'4.1 Tìm hiểu các tác dụng trên mặt máy',A:[[['G1','CH1']],[['G1','CH2']]]},
+{n:'4.2 Chuẩn biên độ',A:[[['P','CH1']],[['P','CH2']]]},
+{n:'4.3 Chuẩn thời gian',A:[[['P','CH1']],[['P','CH2']]]},
+{n:'4.4 Đo tần số và biên độ của thế xoay chiều',A:[[['G1','CH1']],[['G1','CH2']]]},
+{n:'4.5 Đo tần số bằng phương pháp Lissajou',A:[[['G1','CH2'],['G2','CH1']]]},
+{n:'4.6 Đo tần số bằng phương pháp đếm vết',conn:1,A:[[['G1','C1','CH2'],['C2','R1','GND'],['R2','G1n','CH1'],['G2','Z']]]}];
+const STEP=[
+['4.1 Tìm hiểu một số tác dụng trên mặt máy','<ol><li>Bật máy phát.</li><li>Bật dao động ký (núm 16).</li><li>Sau khi được cán bộ giải thích, lấy tín hiệu từ máy phát đưa vào kênh CH1 (chốt 24), phím 5 để ở vị trí CH1; lần lượt tìm hiểu tác dụng của các núm và phím 1, 2, 3, 4, 10, 12, 13, 26, 27 bằng cách quan sát sự thay đổi trên màn dao động ký.</li><li>Làm tương tự với tín hiệu đưa vào kênh Y (chốt 22), phím 5 để ở vị trí CH2.</li></ol><p><b>Chú ý:</b> các núm 12, 20, 27 chỉ được xoay nhẹ nhàng, không được vặn quá tay. Khi núm 15 để ở vị trí XY mà chưa đưa tín hiệu vào thì phải giảm cường độ bằng núm 2 để không làm hỏng màn hình.</p><p>Phím 3 ở chế độ ×5 khuếch đại biên độ tín hiệu lên 5 lần (chỉ dùng cho kênh X). Phím 11 ở chế độ ×10 khuếch đại hình ảnh chu kỳ lên 10 lần.</p>'],
+['4.2 Chuẩn biên độ','<ol><li>Đưa tín hiệu chuẩn 0,5 V<sub>p-p</sub>, 1 kHz lấy từ chốt 17 (PROBE) vào chốt 24 (CH1).</li><li>Đặt núm 26 (VOLTS/DIV) ở nấc độ nhạy K = 0,1 V/vạch.</li><li>Điều chỉnh núm 27 để biên độ tín hiệu đạt 5 vạch theo trục Y. Khi đó mỗi vạch ứng với 0,1 V, hay α₁ trong công thức (7) là 1 (nếu điều chỉnh để đạt n vạch thì α₁ = 5/n).</li><li>Kiểm tra lại α₁ khi chuyển núm 26 sang 0,2 V/vạch và 50 mV/vạch.</li><li>Làm tương tự với kênh 2 (CH2, núm 23 và 20).</li></ol><p><b>Chú ý:</b> sau khi chuẩn biên độ, không điều chỉnh các núm 20, 27.</p>'],
+['4.3 Chuẩn thời gian','<ol><li>Đưa tín hiệu chuẩn 0,5 V<sub>p-p</sub>, 1 kHz (chu kỳ 1 ms) từ chốt 17 vào chốt 24 (CH1).</li><li>Đặt núm 15 (TIME/DIV) ở nấc K = 0,1 ms/vạch.</li><li>Ấn phím 13 vào để ở chế độ VAR.</li><li>Điều chỉnh núm 12 (VARIABLE) sao cho một chu kỳ của xung kéo dài 10 vạch theo trục X. Khi đó mỗi vạch ứng với 0,1 ms, hay α trong công thức (6) là 1.</li><li>Kiểm tra lại khi đặt núm 15 ở các nấc 0,2 ms/vạch và 50 µs/vạch.</li><li>Nhả phím 13 ra để ở chế độ CAL (núm 12 không có tác dụng), thay đổi độ nhạy tần số K, ghi số vạch chia n tương ứng vào bảng 2. Hệ số hiệu chỉnh tần số lúc này là α = 10/n (ở K = 0,1 ms/vạch).</li></ol><p><b>Chú ý:</b> sau khi chuẩn thời gian, không điều chỉnh núm 12.</p>'],
+['4.4 Đo tần số và biên độ của thế xoay chiều','<ol><li>Đặt núm 14 (MODE) ở vị trí AUTO.</li><li>Nhả phím 13 ra để ở chế độ CAL.</li><li>Đưa thế xoay chiều cần đo U vào kênh 1 (từ máy phát 1, đặt tần số f vào cỡ 80 Hz, giữ tần số này không đổi cho các phép đo ở mục 4.5 và 4.6).</li><li>Chọn vị trí thích hợp của núm 26 (VOLTS/DIV) để độ lớn của tín hiệu theo trục Y chiếm gần hết màn. Xác định biên độ U₀ theo công thức (7), lặp lại 3 lần.</li><li>Chọn vị trí thích hợp của núm 15 sao cho trên màn xuất hiện ít dao động toàn phần nhất và ổn định.</li><li>Xác định chu kỳ theo công thức (6), lặp lại 3 lần, ghi vào bảng 3. Tính tần số f tương ứng.</li><li>Chuyển phím 13 sang chế độ VAR, đo lại tần số f của thế xoay chiều.</li></ol>'],
+['4.5 Đo tần số bằng phương pháp Lissajou','<ol><li>Đặt núm 15 ở vị trí X-Y.</li><li>Đưa thế xoay chiều cần đo U₀ vào kênh Y (lấy tín hiệu từ máy phát 1 như ở mục 4.4).</li><li>Đưa tín hiệu xoay chiều từ máy phát 2 (coi là máy phát chuẩn) vào kênh X.</li><li>Thay đổi tần số tín hiệu từ máy phát chuẩn sao cho trên màn thu được đường Lissajou ứng với tỷ số tần số n = 1/1, ghi lại giá trị tần số f trên máy phát.</li><li>Tiếp tục thay đổi tần số máy phát chuẩn để thu được các đường Lissajou tương ứng lần lượt với n = 1/3, 2/3, 3/4. Ghi các giá trị tương ứng vào bảng 4.</li></ol>'],
+['4.6 Đo tần số bằng phương pháp đếm vết','<ol><li>Mắc mạch theo sơ đồ hình 7 (thế U₀ đặt lên đoạn mạch RC lấy từ máy phát 1, dạng xung hình sin như ở mục 4.4).</li><li>Đặt núm 15 ở vị trí X-Y.</li><li>Điều chỉnh các núm 23, 26 (VOLTS/DIV) sao cho trên màn thu được 1 đường tròn.</li><li>Dùng các núm 4, 7 (POSITION) để dịch đường tròn vào giữa màn, giảm cường độ sáng bằng núm 2 (INTENSITY) để vòng tròn sáng mờ.</li><li>Đưa xung vuông từ máy phát 2 vào lối Z của dao động ký (phía mặt sau), chốt 31 (EXT BLANKING INPUT).</li><li>Điều chỉnh tần số của máy phát sao cho trên màn xuất hiện một vết sáng chạy quanh đường tròn.</li><li>Chỉnh tần số máy phát sao cho vết sáng dừng hẳn, ghi tần số trên máy phát.</li><li>Tăng dần tần số máy phát để số vết sáng N lần lượt bằng 2, 3, 4, 5, 6. Ghi tần số tương ứng, mỗi phép đo lặp 3 lần. Kết quả ghi vào bảng 4 (đếm vết).</li><li>Số vết N đứng yên trên đường tròn chính là bội số của tần số phải đo tạo nên đường tròn (f = N·f<sub>đo</sub>).</li></ol>']];
+let ei=0;EX.forEach((e,i)=>{const o=document.createElement('option');o.value=i;o.textContent=e.n;$('ex').appendChild(o)});
+function netf(){const p={};const f=x=>p[x]===undefined||p[x]===x?(p[x]=x):(p[x]=f(p[x]));const u=(a,b)=>{a=f(nd(a));b=f(nd(b));if(a!==b)p[a]=b};leads.forEach(l=>u(l.a,l.b));pins.forEach(q=>u(q.leg,q.hole));return x=>f(nd(x))}
+function check(e){const f=netf();let best=null;
+if(e.conn){const G=e.A[0],miss=[],wrong=[];G.forEach(g=>g.slice(1).forEach(t=>{if(f(t)!==f(g[0]))miss.push([g[0],t])}));for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++)if(f(G[i][0])===f(G[j][0]))wrong.push([G[i][0],G[j][0]]);return{sc:miss.length+wrong.length,miss,wrong}}
+e.A.forEach(G=>{const gi={},miss=[],wrong=[];G.forEach((g,i)=>g.forEach(t=>gi[t]=i));
+G.forEach(g=>g.slice(1).forEach(t=>{if(f(t)!==f(g[0]))miss.push([g[0],t])}));
+leads.forEach(l=>{if(gi[l.a]===undefined||gi[l.b]===undefined||gi[l.a]!==gi[l.b])wrong.push([l.a,l.b])});
+const sc=miss.length+wrong.length;if(!best||sc<best.sc)best={sc,miss,wrong}});return best}
+
+// Thang đo và hiệu chỉnh của máy
+const TD=[['0,2 s',.2],['0,1 s',.1],['50 ms',.05],['20 ms',.02],['10 ms',.01],['5 ms',.005],['2 ms',.002],['1 ms',.001],['0,5 ms',5e-4],['0,2 ms',2e-4],['0,1 ms',1e-4],['50 µs',5e-5],['20 µs',2e-5],['10 µs',1e-5],['5 µs',5e-6],['2 µs',2e-6],['1 µs',1e-6],['X–Y',0]];
+const VD=[['5 mV',.005],['10 mV',.01],['20 mV',.02],['50 mV',.05],['0,1 V',.1],['0,2 V',.2],['0,5 V',.5],['1 V',1],['2 V',2],['5 V',5]];
+const GTD={5e-5:1.04,1e-4:1.02,2e-4:.985},GV={.005:1.02,.01:.99,.02:1.01,.05:.985,.1:1.03,.2:1.04,.5:1.01,1:.99,2:1,5:1.02};
+const gT=k=>GTD[k]||1;
+const C={pw:0,inten:.5,focus:.7,pos1:0,pos2:0,posH:0,mode5:'CH1',mode14:'AUTO',td:7,v12:.65,var13:0,mag10:0,mag5:0,vd1:7,a1:1.35,cp1:'DC',vd2:7,a2:1.25,cp2:'DC'};
+const GN={1:{wf:0,f:80,A:4,err:-.0025},2:{wf:0,f:80,A:4,err:.003}};
+const RC=10e3*4e-6;
+const CT=[['16','POWER','b','pw'],['2','INTENSITY','r','inten',0,1,.01],['1','FOCUS','r','focus',0,1,.01],['4','POSITION CH1 ▲▼ (X ◄► khi X-Y)','r','pos1',-4,4,.05],['7','POSITION CH2 ▲▼','r','pos2',-4,4,.05],['10','POSITION ◄►','r','posH',-5,5,.05],['5','MODE','s','mode5',['CH1','CH2','DUAL','ADD']],['14','MODE (trigger)','s','mode14',['AUTO','NORM']],['15','TIME/DIV','s','td',TD.map(x=>x[0])],['12','VARIABLE (thời gian)','r','v12',.4,1.25,.005],['13','VAR / CAL (ấn = VAR)','b','var13'],['11','MAG ×10','b','mag10'],['3','MAG ×5 (kênh X)','b','mag5'],['26','VOLTS/DIV CH1','s','vd1',VD.map(x=>x[0])],['27','VARIABLE CH1','r','a1',.7,1.7,.005],['25','CH1 AC·GND·DC','s','cp1',['AC','GND','DC']],['23','VOLTS/DIV CH2','s','vd2',VD.map(x=>x[0])],['20','VARIABLE CH2','r','a2',.7,1.7,.005],['21','CH2 AC·GND·DC','s','cp2',['AC','GND','DC']]];
+$('ctl').innerHTML=CT.map(c=>{const id='c_'+c[3],lab='<label for="'+id+'"><b>('+c[0]+')</b> '+c[1]+'</label>';
+if(c[2]=='b')return '<div class="ci">'+lab+'<button id="'+id+'"></button></div>';
+if(c[2]=='r')return '<div class="ci">'+lab+'<input id="'+id+'" type="range" min="'+c[4]+'" max="'+c[5]+'" step="'+c[6]+'"></div>';
+return '<div class="ci">'+lab+'<select id="'+id+'">'+c[4].map((o,i)=>'<option value="'+i+'">'+o+'</option>').join('')+'</select></div>'}).join('');
+const touched={};
+CT.forEach(c=>{const k=c[3],el=$('c_'+k);
+if(c[2]=='b'){const sh=()=>{el.textContent=C[k]?(k=='pw'?'BẬT':'ẤN'):(k=='pw'?'TẮT':'NHẢ');el.classList.toggle('on',!!C[k])};sh();el.onclick=()=>{C[k]^=1;touched[k]=1;sh();if(k=='pw')update()}}
+else if(c[2]=='r'){el.value=C[k];el.oninput=()=>{C[k]=+el.value;touched[k]=1}}
+else{const idx=typeof C[k]=='number';el.value=idx?C[k]:c[4].indexOf(C[k]);el.onchange=()=>{C[k]=idx?+el.value:c[4][+el.value];touched[k]=1;if(k=='td'||k=='mode5')burn.t=0}}});
+function put(k,v){const c=CT.find(x=>x[3]==k),el=$('c_'+k);if(c[2]=='b'){if(!!C[k]!=!!v)el.click()}else if(c[2]=='r'){el.value=v;el.oninput()}else{const i=typeof C[k]=='number'?v:c[4].indexOf(v);el.value=i;el.onchange()}}
+function setKnob(k,v){const c=CT.find(x=>x[3]==k);if(c[2]=='r')put(k,Math.max(c[4],Math.min(c[5],Math.round(v/c[6])*c[6])));else put(k,Math.max(0,Math.min(c[4].length-1,Math.round(v))))}
+function knobTxt(k){const c=CT.find(x=>x[3]==k),v=C[k];return c[2]=='r'?f2(v,2):(typeof v=='number'?c[4][v]:v)}
+[1,2].forEach(n=>{$('g'+n).innerHTML='<div class="ci"><label>Dạng sóng</label><select id="wf'+n+'"><option value="0">hình sin</option><option value="1">xung vuông</option></select></div><div class="ci"><label>Tần số (Hz)</label><input id="gf'+n+'" type="number" step="0.01" min="0.1" max="100000" value="'+GN[n].f+'"></div><div class="ci"><label>Biên độ p-p (V)</label><input id="ga'+n+'" type="range" min="0" max="10" step="0.05" value="'+GN[n].A+'"></div>';
+$('wf'+n).onchange=e=>{GN[n].wf=+e.target.value;update()};$('gf'+n).oninput=e=>{GN[n].f=Math.max(.1,+e.target.value||.1);update()};$('ga'+n).oninput=e=>{GN[n].A=+e.target.value;update()}});
+function drawGen(n){const c=gcv[n].getContext('2d'),f=GN[n].f;
+if(n==2){c.fillStyle='#0b0f0b';c.fillRect(0,0,256,80);c.shadowColor='#7dff3a';c.shadowBlur=6;c.fillStyle='#7dff3a';c.font='bold 46px monospace';c.textAlign='right';c.textBaseline='middle';c.fillText(f<1000?f.toFixed(2):(f/1000).toFixed(3),200,34);c.shadowBlur=0;c.font='bold 16px sans-serif';c.fillText(f<1000?'Hz':'kHz',246,28);c.font='12px sans-serif';c.fillStyle='#9ab';c.fillText((GN[2].wf?'xung vuông ':'hình sin ')+f2(GN[2].A,1)+' Vpp',246,68)}
+else{c.fillStyle='#efeadb';c.fillRect(0,0,256,256);c.strokeStyle='#333';c.fillStyle='#333';c.lineWidth=2;const a0=-Math.PI*1.15,a1=Math.PI*.15;c.beginPath();c.arc(128,140,104,a0,a1);c.stroke();
+for(let i=0;i<=20;i++){const a=a0+(a1-a0)*i/20,l=i%4?8:16;c.beginPath();c.moveTo(128+104*Math.cos(a),140+104*Math.sin(a));c.lineTo(128+(104-l)*Math.cos(a),140+(104-l)*Math.sin(a));c.stroke()}
+c.font='bold 14px sans-serif';c.textAlign='center';['1','10','100','1k','10k','100k'].forEach((t,i)=>{const a=a0+(a1-a0)*i/5;c.fillText(t,128+80*Math.cos(a),140+80*Math.sin(a)+5)});
+const fr=Math.max(0,Math.min(1,Math.log10(Math.max(f,1))/5)),a=a0+(a1-a0)*fr;c.strokeStyle='#b00';c.lineWidth=3;c.beginPath();c.moveTo(128,140);c.lineTo(128+98*Math.cos(a),140+98*Math.sin(a));c.stroke();c.fillStyle='#222';c.beginPath();c.arc(128,140,8,0,7);c.fill();
+c.font='bold 22px sans-serif';c.fillStyle='#222';c.fillText(f2(f,2)+' Hz',128,232)}
+gtx[n].needsUpdate=true}
+
+// Tín hiệu
+let T0=0,ph1=0,ph2=0,okc=false,SRC={1:null,2:null,z:false};
+const fTrue=n=>{const g=GN[n];return g.f*(1+g.err)*(1+(n==1?.0003*Math.sin(.21*T0):.0008*Math.sin(.35*T0+1)))};
+const fKey=k=>k=='P'?1000:(k=='G2'?fTrue(2):fTrue(1));
+function ampKey(k){if(k=='P')return .5;if(k=='G1'||k=='G2')return GN[+k[1]].A;const x=2*Math.PI*fTrue(1)*RC,a=GN[1].A;return k=='VR'?a*x/Math.hypot(1,x):a/Math.hypot(1,x)}
+function wv(k,p){if(k=='P')return Math.sin(p)>=0?.5:0;
+if(k=='VR'||k=='VC'){const x=2*Math.PI*fTrue(1)*RC,a=GN[1].A/2,ps=Math.atan2(1,x);return k=='VR'?-a*x/Math.hypot(1,x)*Math.sin(p+ps):a/Math.hypot(1,x)*Math.sin(p+ps-Math.PI/2)}
+const g=GN[+k[1]];return g.wf?(Math.sin(p)>=0?g.A/2:-g.A/2):g.A/2*Math.sin(p)}
+const pK=k=>k=='G2'?ph2:ph1;
+function chDiv(c,v,k){const cp=C['cp'+c];if(cp=='GND')return 0;if(cp=='AC'&&k=='P')v-=.25;const vd=VD[C['vd'+c]][1];return v/(vd*GV[vd]*C['a'+c])}
+function sources(){const f=netf(),r={1:null,2:null,z:false};
+[1,2].forEach(c=>{const ch='CH'+c;for(const k of['P','G1','G2'])if(f(k)===f(ch)){r[c]=k;break}});
+r.z=f('Z')===f('G2');
+if(ei==5&&okc){r[1]='VR';r[2]='VC'}return r}
+
+// Màn hình dao động ký
+const burn={t:0,on:false,x:0,y:0};
+const W=480,H=384,DV=48,px=(x,y)=>[240+x*DV,192-y*DV];
+function tdEff(){const K=TD[C.td][1];if(!K)return 0;return K*(C.var13?gT(K)*C.v12:gT(K))/(C.mag10?10:1)}
+function drawScope(dt){const g=sx;g.save();g.fillStyle=C.pw?'#2aa6dd':'#1b6f95';g.fillRect(0,0,W,H);if(!C.pw){g.restore();stx.needsUpdate=true;return}
+g.strokeStyle='rgba(8,60,100,.55)';g.lineWidth=1;g.beginPath();for(let i=0;i<=10;i++){g.moveTo(i*DV,0);g.lineTo(i*DV,H)}for(let j=0;j<=8;j++){g.moveTo(0,j*DV);g.lineTo(W,j*DV)}g.stroke();
+g.strokeStyle='rgba(8,60,100,.85)';g.beginPath();for(let i=0;i<50;i++){const x=i*DV/5;g.moveTo(x,192-3);g.lineTo(x,192+3)}for(let j=0;j<40;j++){const y=j*DV/5;g.moveTo(240-3,y);g.lineTo(240+3,y)}g.stroke();
+const al=.12+.88*C.inten,blur=Math.abs(C.focus-.55)*16;g.shadowColor='#ffffff';g.shadowBlur=blur+2;g.lineJoin='round';
+const K=TD[C.td][1],xy=!K,te=tdEff();
+const trace=(pts,col,a)=>{g.strokeStyle=col;g.globalAlpha=a;g.lineWidth=1.6;g.beginPath();let pen=false;pts.forEach(p=>{if(!p){pen=false;return}pen?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);pen=true});g.stroke();g.globalAlpha=1};
+if(xy){const k1=SRC[1],k2=SRC[2];const flat=(!k1||C.cp1=='GND')&&(!k2||C.cp2=='GND');
+if(flat){const[bx,by]=px(C.pos1,C.pos2);g.fillStyle='rgba(255,255,255,'+Math.min(1,al*1.3)+')';g.shadowBlur=blur+6;g.beginPath();g.arc(bx,by,2+3*C.inten,0,7);g.fill();
+burn.t=C.inten>.55?burn.t+dt:Math.max(0,burn.t-dt*2);if(burn.t>3&&!burn.on){burn.on=true;burn.x=bx;burn.y=by}}
+else{burn.t=0;const fa=k1?fKey(k1):1e9,fb=k2?fKey(k2):1e9,win=(ei==5?7:30)/Math.min(fa,fb,1e8),N=2200,pts=[];
+for(let i=0;i<N;i++){const tau=win*i/N;const p1=k1?(k1=='P'?2*Math.PI*1000*(T0-tau):pK(k1)-2*Math.PI*fKey(k1)*tau):0,p2=k2?(k2=='P'?2*Math.PI*1000*(T0-tau):pK(k2)-2*Math.PI*fKey(k2)*tau):0;
+if(SRC.z&&ei==5&&Math.sin(ph2-2*Math.PI*fTrue(2)*tau)<0){pts.push(null);continue}
+const xv=k1?chDiv(1,wv(k1,p1),k1)*(C.mag5?5:1):0,yv=k2?chDiv(2,wv(k2,p2),k2):0;pts.push(px(xv+C.pos1,yv+C.pos2))}
+trace(pts,'#f6ffff',al*.95)}}
+else{const show=C.mode5=='CH1'?[1]:C.mode5=='CH2'?[2]:C.mode5=='DUAL'?[1,2]:[1,2];let any=false;
+const val=(c,x)=>{const k=SRC[c];if(!k)return 0;const t=(x-C.posH)*te;return chDiv(c,wv(k,2*Math.PI*fKey(k)*t),k)};
+const act=show.some(c=>SRC[c]&&C['cp'+c]!='GND');
+if(C.mode14=='NORM'&&!act){}else{
+if(C.mode5=='ADD'){const pts=[];for(let i=0;i<=480;i++){const x=i/DV;pts.push(px(x-5,0).map((v,j)=>j?192-(val(1,x)+val(2,x)+C.pos1)*DV:v))}trace(pts,'#f6ffff',al)}
+else show.forEach(c=>{const pts=[];for(let i=0;i<=480;i++){const x=i/DV;pts.push([i,192-(val(c,x)+(c==1?C.pos1:C.pos2))*DV])}trace(pts,c==1?'#f6ffff':'#fff3b0',al)})}}
+if(burn.on){g.shadowBlur=0;g.fillStyle='rgba(10,10,10,.85)';g.beginPath();g.arc(burn.x,burn.y,9,0,7);g.fill();g.strokeStyle='rgba(255,140,40,.6)';g.lineWidth=2;g.stroke()}
+g.restore();stx.needsUpdate=true}
+function readings(){const o={};[1,2].forEach(c=>{const k=SRC[c];if(!k||C['cp'+c]=='GND'){o[c]=null;return}const vd=VD[C['vd'+c]][1],te=tdEff(),r1=x=>Math.round(x*10)/10;
+o[c]={k,mpp:r1(ampKey(k)/(vd*GV[vd]*C['a'+c])),n:te?r1(1/(fKey(k)*te)):null}});return o}
+
+// Trạng thái và thông báo
+function update(){const e=EX[ei],st=check(e);okc=!!leads.length&&st.sc===0;SRC=sources();
+let m='',c='';
+if(!leads.length)m='Chưa nối dây. Bấm hai đầu cắm để nối.';
+else if(st.sc){const a=st.miss.slice(0,3).map(x=>x[0]+'–'+x[1]).join(', '),b=st.wrong.slice(0,3).map(x=>x[0]+'–'+x[1]).join(', ');
+m=(a?'Còn thiếu: '+a+(st.miss.length>3?'…':'')+'. ':'')+(b?(e.conn?'Đang nối chập nhầm: ':'Dây không có trong sơ đồ: ')+b+(st.wrong.length>3?'…':'')+'.':'');c='wr'}
+else{m='Mạch nối đúng theo sách.';c='ok'}
+$('msg').textContent=m;$('msg').className=c;drawGen(1);drawGen(2);scopeMsg()}
+function scopeMsg(){let m='',c='';const xy=!TD[C.td][1];
+if(!C.pw)m='Bật dao động ký (POWER, núm 16).';
+else if(burn.on){m='Điểm sáng tĩnh đã làm cháy màn huỳnh quang! Phải giảm INTENSITY (núm 2) khi chưa có tín hiệu ở chế độ X-Y.';c='er'}
+else if(xy&&burn.t>1.2){m='Cảnh báo: điểm sáng tĩnh ở chế độ X-Y, hãy giảm INTENSITY (núm 2) ngay.';c='er'}
+else if(xy&&C.pos1==0&&C.pos2==0&&0){}
+$('msg2').textContent=m;$('msg2').className=c}
+function readout(){const r=readings(),t=[];[1,2].forEach(c=>{if(r[c])t.push('CH'+c+': '+(r[c].k=='VR'?'(U trên R)':r[c].k=='VC'?'(U trên C)':'')+' m = '+f2(r[c].mpp,1)+' vạch (đỉnh–đỉnh)'+(r[c].n?', n = '+f2(r[c].n,1)+' vạch / chu kỳ':'')+(Math.abs(r[c].mpp)>8?' ⚠ vượt màn':''))});
+$('rd').innerHTML=C.pw&&t.length?t.join('<br>'):'Số vạch đọc được (làm tròn 0,1 vạch) sẽ hiện ở đây khi có tín hiệu.'}
+
+// Bảng số liệu
+const D={t1:{},t2:{},t3:{U:[],Tv:[],Tc:[],K:[]},t4:{},t5:{}},avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const KR=[[5e-5,'50 µs/vạch'],[1e-4,'0,1 ms/vạch'],[2e-4,'0,2 ms/vạch']];
+const NL=['1/1','1/3','2/3','3/4'],NLV=[1,1/3,2/3,.75];
+function setRec(){const b=$('recb');b.innerHTML='';const add=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;b.appendChild(x)};
+if(ei==1){add('Ghi α₁ (CH1)',()=>recA(1));add('Ghi α₂ (CH2)',()=>recA(2))}
+if(ei==2)add('Ghi n (chu kỳ 1 kHz, CAL)',recAlpha);
+if(ei==3){add('Ghi U₀ (kênh 1)',recU);add('Ghi chu kỳ T',recT)}
+if(ei==4){const s=document.createElement('select');s.id='nl';NL.forEach((v,i)=>s.innerHTML+='<option value="'+i+'">n = '+v+'</option>');b.appendChild(s);add('Ghi bảng 4',recL)}
+if(ei==5){const s=document.createElement('select');s.id='nn';[1,2,3,4,5].forEach(v=>s.innerHTML+='<option value="'+v+'">N = '+v+'</option>');b.appendChild(s);add('Ghi bảng 4 (đếm vết)',recN)}}
+const cm=t=>{$('cm').textContent=t};
+function needScope(){if(!C.pw){cm('Chưa bật dao động ký.');return null}return readings()}
+function alphaFor(c,vd){const t=D.t1[c];return t?(t[vd]||t[.1]||t[.2]||t[.05]||null):null}
+function recA(c){const r=needScope();if(!r)return;if(!r[c]||r[c].k!='P'){cm('Cần đưa tín hiệu chuẩn (chốt 17) vào CH'+c+'.');return}
+if(!['CH'+c,'DUAL','ADD'].includes(C.mode5)){cm('Chọn MODE (phím 5) hiển thị kênh '+c+'.');return}
+const vd=VD[C['vd'+c]][1];if(![.1,.2,.05].includes(vd)){cm('Chọn VOLTS/DIV 0,1 V; 0,2 V hoặc 50 mV theo sách.');return}
+const m=Math.abs(r[c].mpp);(D.t1[c]=D.t1[c]||{})[vd]={m,a:.5/(m*vd)};cm('Đã ghi CH'+c+': K = '+VD[C['vd'+c]][0]+'/vạch, m = '+f2(m,1)+' vạch, α = 0,5/(m·K) = '+f2(.5/(m*vd),3)+' (ở K = 0,1 V thì α = 5/n).');renderTb()}
+function recAlpha(){const r=needScope();if(!r)return;const K=TD[C.td][1],row=KR.find(x=>x[0]==K);
+if(C.var13){cm('Hãy nhả phím 13 ra (chế độ CAL) rồi mới ghi bảng 2.');return}if(!row){cm('Chọn nấc TIME/DIV 50 µs, 0,1 ms hoặc 0,2 ms.');return}
+const c=[1,2].find(c=>r[c]&&r[c].k=='P');if(!c){cm('Cần đưa tín hiệu chuẩn từ chốt 17 vào CH1 hoặc CH2 và chọn đúng MODE (phím 5).');return}
+const n=r[c].n;D.t2[K]={n,a:1/(1000*n*K)};cm('Đã ghi: K = '+row[1]+', n = '+f2(n,1)+' vạch, α = '+f2(D.t2[K].a,3));renderTb()}
+function recU(){const r=needScope();if(!r)return;if(!r[1]||r[1].k!='G1'||!['CH1','DUAL','ADD'].includes(C.mode5)){cm('Cần đưa tín hiệu máy phát 1 vào CH1 và hiển thị kênh 1.');return}
+if(D.t3.U.length>=3)D.t3.U.shift();const vd=VD[C.vd1][1],al=alphaFor(1,vd),a1=al?al.a:1;D.t3.U.push(r[1].mpp/2*vd*a1);cm('U₀ = (m/2)·K·α₁ = ('+f2(r[1].mpp,1)+'/2) × '+VD[C.vd1][0]+' × '+f2(a1,3)+(al?'':' (chưa chuẩn biên độ ở 4.2 nên α₁ = 1)')+'.');renderTb()}
+function recT(){const r=needScope();if(!r)return;const K=TD[C.td][1];if(!K){cm('Đặt núm 15 ở nấc TIME/DIV (không phải X-Y).');return}
+if(!r[1]||r[1].k!='G1'||!['CH1','DUAL','ADD'].includes(C.mode5)){cm('Cần đưa tín hiệu máy phát 1 vào CH1 và hiển thị kênh 1.');return}
+const al=C.var13?1:(D.t2[K]?D.t2[K].a:1),n=r[1].n,T_=n*K*al,arr=C.var13?D.t3.Tv:D.t3.Tc;if(arr.length>=3)arr.shift();arr.push(T_);
+cm('T = m·K·α = '+f2(n,1)+' × '+TD[C.td][0]+' × '+f2(al,3)+' = '+f2(T_,4)+' s ('+(C.var13?'VAR, α = 1':'CAL, α lấy từ bảng 2')+').');renderTb()}
+function recL(){const r=needScope();if(!r)return;const i=+$('nl').value,n=NLV[i];
+if(TD[C.td][1]){cm('Đặt núm 15 ở vị trí X-Y.');return}if(SRC[2]!='G1'||SRC[1]!='G2'){cm('Cần máy phát 1 vào kênh Y (CH2) và máy phát 2 (chuẩn) vào kênh X (CH1).');return}
+const ratio=fTrue(1)/fTrue(2);if(Math.abs(ratio/n-1)>.004){cm('Đường Lissajou chưa đứng yên ở n = '+NL[i]+'. Chỉnh tần số máy phát 2.');return}
+const fx=GN[2].f;D.t4[i]={fx,fy:n*fx};cm('Đã ghi n = '+NL[i]+': f_x = '+f2(fx,2)+' Hz, f_y = n·f_x = '+f2(n*fx,2)+' Hz.');renderTb()}
+function recN(){const r=needScope();if(!r)return;const N=+$('nn').value;
+if(TD[C.td][1]){cm('Đặt núm 15 ở vị trí X-Y.');return}if(!okc||!SRC.z){cm('Cần mắc đúng sơ đồ hình 7 và đưa xung từ máy phát 2 vào Z (chốt 31).');return}
+if(!GN[2].wf){cm('Máy phát 2 phải phát xung vuông cho lối Z.');return}
+const xa=Math.abs(r[1].mpp),ya=Math.abs(r[2].mpp);if(Math.abs(xa/ya-1)>.18||xa>8.2){cm('Đường tròn chưa tròn hoặc quá lớn: chỉnh núm 23, 26 (VOLTS/DIV).');return}
+if(Math.abs(fTrue(2)/fTrue(1)/N-1)>.004){cm('Chưa có '+N+' vết đứng yên. Chỉnh tần số máy phát 2.');return}
+const a=D.t5[N]=D.t5[N]||[];if(a.length>=3)a.shift();a.push(GN[2].f);cm('Đã ghi N = '+N+', f = '+f2(GN[2].f,2)+' Hz.');renderTb()}
+const fm=(x,d)=>x==null?'':f2(x,d);
+function renderTb(){let h='';
+if(ei==1){const rows=[];[1,2].forEach(c=>Object.keys(D.t1[c]||{}).forEach(vd=>{const e=D.t1[c][vd];rows.push('<tr><td>CH'+c+'</td><td>'+f2(+vd,3)+' V/vạch</td><td>'+fm(e.m,1)+'</td><td>'+fm(e.a,3)+'</td></tr>')}));h='<h4>Chuẩn biên độ (0,5 V<sub>p-p</sub>)</h4><table><tr><th>Kênh</th><th>K</th><th>m</th><th>α = 0,5/(m·K)</th></tr>'+(rows.join('')||'<tr><td colspan="4">Chưa ghi</td></tr>')+'</table><p>Ở K = 0,1 V/vạch: α = 5/n (n là số vạch đo được).</p>'}
+else
+if(ei==2){h='<h4>Bảng 2. Xác định hệ số hiệu chỉnh tần số</h4><table><tr><th>K</th><th>n</th><th>α</th></tr>'+KR.map(r=>'<tr><td>'+r[1]+'</td><td>'+(D.t2[r[0]]?fm(D.t2[r[0]].n,1):'')+'</td><td>'+(D.t2[r[0]]?fm(D.t2[r[0]].a,3):'')+'</td></tr>').join('')+'</table><p>n: số vạch chia của một chu kỳ tín hiệu 1 kHz ở chế độ CAL; α = 1/(f·n·K), bằng 10/n khi K = 0,1 ms/vạch.</p>'}
+else if(ei==3){const t=D.t3,row=i=>'<tr><td>Lần '+(i+1)+'</td><td>'+fm(t.U[i],2)+'</td><td>'+(t.Tv[i]?fm(t.Tv[i],4):'')+'</td><td>'+(t.Tc[i]?fm(t.Tc[i],4):'')+'</td><td>'+(t.Tv[i]?fm(1/t.Tv[i],2):'')+'</td><td>'+(t.Tc[i]?fm(1/t.Tc[i],2):'')+'</td></tr>';
+const mv=avg(t.Tv),mc=avg(t.Tc);h='<h4>Bảng 3. Xác định tần số và biên độ của thế xoay chiều</h4><table><tr><th>Đo ở chế độ</th><th>U₀ (V)</th><th colspan="2">T (s)</th><th colspan="2">f (Hz)</th></tr><tr><th></th><th></th><th>VAR.</th><th>CAL.</th><th>VAR.</th><th>CAL.</th></tr>'+[0,1,2].map(row).join('')+'<tr><td>Trung bình</td><td>'+fm(avg(t.U),2)+'</td><td>'+(mv?fm(mv,4):'')+'</td><td>'+(mc?fm(mc,4):'')+'</td><td>'+(mv?fm(1/mv,2):'')+'</td><td>'+(mc?fm(1/mc,2):'')+'</td></tr></table><p>U₀ là biên độ (nửa giá trị đỉnh–đỉnh) tính theo công thức (7) với α₁ = 1 sau khi đã chuẩn biên độ.</p>'}
+else if(ei==4){h='<h4>Bảng 4. Xác định tần số bằng phương pháp Lissajou</h4><table><tr><th>n</th><th>f<sub>y</sub> (Hz)</th><th>f<sub>x</sub> (Hz)</th></tr>'+NL.map((v,i)=>'<tr><td>'+v+'</td><td>'+(D.t4[i]?fm(D.t4[i].fy,2):'')+'</td><td>'+(D.t4[i]?fm(D.t4[i].fx,2):'')+'</td></tr>').join('')+'</table><p>f<sub>x</sub>: số chỉ máy phát chuẩn (kênh X). f<sub>y</sub> = n·f<sub>x</sub>: tần số cần đo (kênh Y). Trung bình f<sub>y</sub> = <b>'+(Object.keys(D.t4).length?fm(avg(Object.values(D.t4).map(x=>x.fy)),2)+' Hz':'—')+'</b></p>'}
+else if(ei==5){const fd=[];h='<h4>Bảng 4 (đếm vết). Xác định tần số bằng phương pháp đếm vết</h4><table><tr><th>N</th><th colspan="3">f (Hz)</th><th>f̄</th><th>f<sub>đo</sub> = f/N</th></tr>'+[1,2,3,4,5].map(N=>{const a=D.t5[N]||[],m=avg(a);if(m)fd.push(m/N);return'<tr><td>'+N+'</td>'+[0,1,2].map(i=>'<td>'+fm(a[i],2)+'</td>').join('')+'<td>'+fm(m,2)+'</td><td>'+(m?fm(m/N,2):'')+'</td></tr>'}).join('')+'<tr><td colspan="5">Trung bình f̄<sub>đo</sub></td><td><b>'+(fd.length?fm(avg(fd),2):'')+'</b></td></tr></table>'}
+else h='<p>Phần này không có bảng số liệu. Chọn 4.3 đến 4.6 ở thanh dưới.</p>';
+const fc=D.t3.Tc.length?1/avg(D.t3.Tc):null,fv=D.t3.Tv.length?1/avg(D.t3.Tv):null,fl=Object.keys(D.t4).length?avg(Object.values(D.t4).map(x=>x.fy)):null,fn=[1,2,3,4,5].filter(N=>D.t5[N]).map(N=>avg(D.t5[N])/N),fe=fn.length?avg(fn):null;
+h+='<h4>Xử lý số liệu</h4><table><tr><th>Phương pháp</th><th>f (Hz)</th><th>so với số chỉ</th></tr>'+[['Đọc vạch, CAL (bảng 3)',fc],['Đọc vạch, VAR (bảng 3)',fv],['Lissajou (bảng 4)',fl],['Đếm vết (bảng 4)',fe]].map(x=>'<tr><td>'+x[0]+'</td><td>'+fm(x[1],2)+'</td><td>'+(x[1]==null?'':(x[1]>=GN[1].f?'+':'')+f2((x[1]/GN[1].f-1)*100,2)+' %')+'</td></tr>').join('')+'</table><p>Máy phát 1 đang chỉ <b>'+f2(GN[1].f,2)+' Hz</b>. Hãy so sánh các kết quả: phương pháp đọc vạch có sai số cỡ vài % do đọc số vạch và hiệu chỉnh α; Lissajou và đếm vết dùng máy phát chuẩn nên chính xác hơn.</p>';
+$('tabs4').innerHTML=h}
+
+// Điều khiển 3D (dùng lõi chung): bấm/kéo nối dây, vặn núm, bấm phím, cắm linh kiện, kéo thiết bị
+function glow(){for(const id in caps)caps[id].material.emissive.set(id===sel?0xffd000:id===hov?0x33aaff:0x000000);for(const id in ring){const r=ring[id];r.visible=id===sel||id===hov;r.material.color.set(id===sel?0xffd000:0x33aaff)}if(sel&&sel[0]=='H'){mark.position.set(HP[sel][0],.45,HP[sel][1]);mark.visible=true}else mark.visible=false;LC.invalidate()}
+function kTip(k){const c=CT.find(x=>x[3]==k);return '('+c[0]+') '+c[1]+': '+knobTxt(k)}
+LC.cbs.hover=(h,e)=>{const u=h.u;hov=u&&u.id?u.id:null;glow();
+const t=u?(u.id?(NAME[u.id]||holeName(u.id)):u.lead?'Bấm để gỡ dây':u.knob!==undefined?kTip(KN[u.knob].key)+' (kéo dọc hoặc lăn chuột để vặn)':u.btn!==undefined?kTip(BT[u.btn].key):''):'';
+LC.tip(e,t);cv.style.cursor=u&&u.knob!==undefined?'ns-resize':t?'pointer':'default'};
+LC.cbs.press=(u)=>{if(u.knob===undefined)return null;const k=KN[u.knob].key,c=CT.find(x=>x[3]==k),v=C[k];
+return{move(dx,dy,ev){setKnob(k,c[2]=='r'?v-dy/160*(c[5]-c[4]):v-dy/20);LC.tip(ev,kTip(k))}}};
+LC.cbs.wheel=(u,e)=>{if(u.knob===undefined)return false;const k=KN[u.knob].key,c=CT.find(x=>x[3]==k),s=-Math.sign(e.deltaY);setKnob(k,c[2]=='r'?C[k]+s*(c[5]-c[4])/40:C[k]+s);LC.tip(e,kTip(k));return true};
+LC.cbs.connect=(a,b)=>{if(LEG[a]&&b[0]=='H'){plug(a,b);update()}else if(!LEG[a]&&!LEG[b])addLead(a,b,lc);sel=null;glow()};
+LC.cbs.click=(u)=>{if(!u){sel=null;glow();return}
+if(u.btn!==undefined){btnClick(u.btn);return}
+if(u.id){const id=u.id,isH=id[0]=='H';
+if(LEG[id]){if(sel==id)sel=null;else if((!sel||!LEG[sel])&&LEG[id].hole){unplug(id);update();sel=null}else sel=id;glow();return}
+if(sel&&LEG[sel]){if(isH){plug(sel,id);update()}sel=null;glow();return}
+if(!sel)sel=id;else if(sel===id)sel=null;else{addLead(sel,id,lc);sel=null}glow()}else if(u.lead)rmLead(u.lead)};
+function btnClick(i){const b=BT[i],el=$('c_'+b.key);if(b.cyc){const n=CT.find(x=>x[3]==b.key)[4].length;el.value=(+el.value+1)%n;el.onchange()}else el.click()}
+COLS.forEach((c,i)=>{const b=document.createElement('button');b.className='dot';b.style.background=c;b.setAttribute('aria-label','Màu dây '+(i+1));b.onclick=()=>{lc=c;document.querySelectorAll('.dot').forEach(d=>d.style.boxShadow='none');b.style.boxShadow='0 0 0 2px var(--tx)'};if(!i)b.style.boxShadow='0 0 0 2px var(--tx)';$('cols').appendChild(b)});
+$('cl').onclick=()=>{clearLeads();sel=null;glow()};
+function hint(){const s=STEP[ei];$('sh').textContent=s[0];$('sx').innerHTML=s[1];
+if(ei==5){$('hint').innerHTML='<p>Mỗi ô 3×3 lỗ trên bảng cắm là một nút (9 lỗ nối với nhau). Bấm một chân linh kiện rồi bấm lỗ để cắm; bấm lại chân đã cắm để rút ra.</p><ul><li>Tụ C: một chân vào ô A, chân kia vào ô B.</li><li>Điện trở R: một chân vào ô B, chân kia vào ô C.</li><li>Dây: máy phát 1 (OUT +) và CH2 vào ô A; GND dao động ký vào ô B; máy phát 1 (OUT –) và CH1 vào ô C.</li><li>Máy phát 2 (OUTPUT) nối vào chốt Z ở <b>mặt sau</b> dao động ký (bấm nút Mặt sau để xoay).</li></ul>';return}
+$('hint').innerHTML='<p>Cáp BNC: một đầu vào đầu ra máy phát (hoặc chốt 17), đầu kia vào chốt vào của dao động ký (đất đã đi theo cáp). Phương án nối:</p><ul>'+EX[ei].A.map(G=>'<li>'+G.map(g=>g.join(' – ')).join('; ')+'</li>').join('')+'</ul>'}
+$('hb').onclick=()=>{const h=$('hint');h.style.display=h.style.display=='none'?'block':'none'};
+$('demo').onclick=()=>{clearLeads();if(ei==5){plug('C1','H0_1_1');plug('C2','H1_0_1');plug('R1','H1_2_1');plug('R2','H2_1_1');[['G1','H0_0_0'],['CH2','H0_2_2'],['GND','H1_0_0'],['G1n','H2_0_0'],['CH1','H2_2_2'],['G2','Z']].forEach((w,i)=>addLead(w[0],w[1],COLS[i%5],1));update();return}const G=EX[ei].A[0];let i=0;G.forEach(g=>{for(let j=0;j<g.length-1;j++)addLead(g[j],g[j+1],COLS[i++%5],1)});update()};
+$('ex').onchange=e=>{ei=+e.target.value;clearLeads();hint();setRec();renderTb();cm('');renderGoals()};
+$('rbk').onclick=()=>{LC.cam.gth=LC.cam.gth>1.5?0:Math.PI;LC.cam.gph=1.1;LC.invalidate()};
+$('hd').onclick=()=>{$('side').classList.toggle('hide');$('tg').textContent=$('side').classList.contains('hide')?'Mở':'Ẩn'};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==b.dataset.t))});
+
+// Hình Lissajou trong sách
+(function(){const g=$('lis').getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,400,400);g.strokeStyle='#999';const R=[[1,1],[1,2],[1,3],[2,3],[3,4]];
+R.forEach((r,i)=>[0,1,2,3,4].forEach(j=>{const cx=40+j*80,cy=40+i*80,ph=j*Math.PI/4;g.strokeStyle='#ccc';g.strokeRect(cx-34,cy-34,68,68);g.strokeStyle='#111';g.beginPath();for(let k=0;k<=400;k++){const t=k/400*2*Math.PI,x=Math.sin(r[0]*t),y=Math.sin(r[1]*t+ph);k?g.lineTo(cx+x*32,cy-y*32):g.moveTo(cx+x*32,cy-y*32)}g.stroke()}))})();
+
+
+// Mục tiêu từng phần
+const TDI=v=>TD.findIndex(x=>x[1]==v),VDI=v=>VD.findIndex(x=>x[1]==v);
+const nT=()=>['focus','inten','mag5','pos1','posH','v12','var13','vd1','a1'].filter(k=>touched[k]).length;
+function goals(){const r=readings(),K=TD[C.td][1],cP=[1,2].find(c=>r[c]&&r[c].k=='P'),pw=['Bật dao động ký (núm 16)',!!C.pw],w=['Nối dây đúng theo sơ đồ',okc],xy=['Đặt TIME/DIV (núm 15) ở X–Y',!K];
+const cir=!!(r[1]&&r[2]&&Math.abs(Math.abs(r[1].mpp)/Math.abs(r[2].mpp)-1)<.18&&Math.abs(r[1].mpp)<=8.2);
+switch(ei){
+case 0:return[pw,w,['Hiện tín hiệu máy phát trên CH1 (phím 5 = CH1)',!!(r[1]&&['CH1','DUAL','ADD'].includes(C.mode5))],['Thử xoay ít nhất 5 núm/phím (1, 2, 3, 4, 10, 12, 13, 26, 27)',nT()>=5],['Chuyển sang CH2 (phím 5 = CH2) và thấy tín hiệu',!!(r[2]&&C.mode5=='CH2')]];
+case 1:return[pw,w,['Núm 26 hoặc 23 ở 0,1 V/vạch',C.vd1==VDI(.1)||C.vd2==VDI(.1)],['Chỉnh núm 27 (hoặc 20) để tín hiệu đúng 5 vạch',!!(cP&&Math.abs(Math.abs(r[cP].mpp)-5)<.11)],['Ghi α ở bảng chuẩn biên độ',Object.keys(D.t1[1]||{}).length+Object.keys(D.t1[2]||{}).length>0]];
+case 2:return[pw,w,['TIME/DIV (núm 15) ở 0,1 ms/vạch',C.td==TDI(1e-4)],['Ấn phím 13 (chế độ VAR)',!!C.var13],['Chỉnh núm 12 để 1 chu kỳ dài 10 vạch',!!(cP&&C.var13&&r[cP].n&&Math.abs(r[cP].n-10)<.11)],['Nhả phím 13 (CAL) và ghi n ở 3 nấc K (bảng 2)',Object.keys(D.t2).length>=3]];
+case 3:return[pw,w,['MODE (14) = AUTO, phím 13 nhả ra (CAL)',C.mode14=='AUTO'&&!C.var13],['Máy phát 1 đặt cỡ 80 Hz',Math.abs(GN[1].f-80)<8],['Ghi U₀ đủ 3 lần',D.t3.U.length>=3],['Ghi T ở CAL đủ 3 lần',D.t3.Tc.length>=3],['Ghi T ở VAR đủ 3 lần',D.t3.Tv.length>=3]];
+case 4:return[pw,w,xy,['Máy phát 1 vào kênh Y, máy phát 2 vào kênh X',SRC[2]=='G1'&&SRC[1]=='G2'],['Ghi đủ 4 tỷ số n (bảng 4)',Object.keys(D.t4).length>=4]];
+default:return[pw,['Cắm đủ 4 chân tụ C và điện trở R vào bảng',pins.length>=4],w,xy,['Xung vuông từ máy phát 2 vào Z (chốt 31)',!!(SRC.z&&GN[2].wf)],['Màn hiện đường tròn đều, vừa màn',cir],['Giữ INTENSITY thấp, không cháy màn',!burn.on&&C.inten<=.6],['Ghi N = 1…5 (bảng 4 đếm vết)',[1,2,3,4,5].every(N=>D.t5[N])]]}}
+let gHtml='';
+function renderGoals(){const g=goals(),n=g.filter(x=>x[1]).length,h=g.map(x=>'<div class="goal'+(x[1]?' ok':'')+'"><i>'+(x[1]?'✓':'')+'</i><span>'+x[0]+'</span></div>').join('');
+if(h!==gHtml){gHtml=h;$('goals').innerHTML=h;$('gp').textContent='('+n+'/'+g.length+')';$('gbar').firstChild.style.width=100*n/g.length+'%'}}
+const SETUP=[{pw:1,mode5:'CH1',td:7},{pw:1,mode5:'CH1',vd1:4,a1:.971,vd2:4,a2:.971},{pw:1,mode5:'CH1',td:10,var13:1,v12:.98,vd1:4,a1:.971},{pw:1,mode5:'CH1',mode14:'AUTO',var13:0,vd1:7,a1:.971,td:6},{pw:1,td:17,inten:.3,vd1:7,a1:.971,vd2:7,a2:.971,pos1:0,pos2:0},{pw:1,td:17,inten:.3,vd1:7,a1:.971,vd2:3,a2:.971,pos1:0,pos2:0}];
+$('sb').onclick=()=>{const s=SETUP[ei];for(const k in s)put(k,s[k]);if(ei==5){$('wf2').value=1;$('wf2').onchange({target:$('wf2')})}if(ei>=3){GN[1].f=80;$('gf1').value=80;update()}cm('Đã đặt các núm ở giá trị gợi ý. Hãy nối dây (hoặc bấm Lắp mẫu), rồi tự tinh chỉnh và ghi số liệu.')};
+
+// Xuất số liệu
+function rowsAll(){const R=[],a=(...x)=>R.push(x),t=D.t3;
+a('Bai 6 - Dao dong ky dien tu');a();
+a('Bang 1 - Chuan bien do');a('Kenh','K (V/vach)','m','alpha');[1,2].forEach(c=>Object.keys(D.t1[c]||{}).forEach(v=>a('CH'+c,v,D.t1[c][v].m,D.t1[c][v].a.toFixed(3))));a();
+a('Bang 2 - He so hieu chinh tan so');a('K (s/vach)','n','alpha');KR.forEach(r=>{const e=D.t2[r[0]];if(e)a(r[0],e.n,e.a.toFixed(3))});a();
+a('Bang 3');a('Lan','U0 (V)','T VAR (s)','T CAL (s)');for(let i=0;i<3;i++)a(i+1,t.U[i]!=null?t.U[i].toFixed(3):'',t.Tv[i]!=null?t.Tv[i].toFixed(5):'',t.Tc[i]!=null?t.Tc[i].toFixed(5):'');a();
+a('Bang 4 - Lissajou');a('n','fy (Hz)','fx (Hz)');NL.forEach((v,i)=>{if(D.t4[i])a(v,D.t4[i].fy.toFixed(2),D.t4[i].fx.toFixed(2))});a();
+a('Bang 4 - Dem vet');a('N','f1','f2','f3');for(const N in D.t5)a(N,...D.t5[N].map(x=>x.toFixed(2)));return R}
+$('xcp').onclick=async()=>{const s=rowsAll().map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(s);$('xm').textContent='Đã sao chép, dán được vào Excel.'}catch(e){$('xm').textContent='Trình duyệt không cho sao chép tự động. Hãy dùng Tải CSV.'}};
+$('xcsv').onclick=()=>{try{const s='\ufeff'+rowsAll().map(r=>r.join(';')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='bai6_so_lieu.csv';a.click();$('xm').textContent='Đã tạo tệp CSV.'}catch(e){$('xm').textContent='Không tải được tệp trong khung này. Hãy dùng Sao chép số liệu.'}};
+$('xrs').onclick=()=>{if(!confirm('Xóa toàn bộ số liệu đã ghi?'))return;D.t1={};D.t2={};D.t3={U:[],Tv:[],Tc:[],K:[]};D.t4={};D.t5={};renderTb();$('xm').textContent='Đã xóa số liệu.'};
+
+// Ôn tập
+const QZ=[
+['Đường Lissajou cắt đường x′ tại n<sub>x</sub> = 2 điểm và cắt y′ tại n<sub>y</sub> = 3 điểm. Tỷ số ω<sub>y</sub>/ω<sub>x</sub> bằng?',['3/2','2/3','1/6','5'],1,'Theo (3): n<sub>x</sub>/n<sub>y</sub> = ω<sub>y</sub>/ω<sub>x</sub> = 2/3.'],
+['Một chu kỳ dài m = 8 vạch, K = 0,5 ms/vạch, α = 1. Tần số của tín hiệu là?',['250 Hz','500 Hz','125 Hz','4 Hz'],0,'T = m·K·α = 4 ms nên f = 1/T = 250 Hz.'],
+['Khi núm 15 ở X–Y mà chưa đưa tín hiệu vào, cần làm gì để không hỏng màn?',['Tăng INTENSITY','Giảm INTENSITY (núm 2)','Vặn FOCUS hết cỡ','Ấn phím 13'],1,'Điểm sáng đứng yên với cường độ lớn sẽ làm cháy lớp huỳnh quang.'],
+['Chuẩn biên độ 0,5 V<sub>p-p</sub> ở K = 0,1 V/vạch, chỉnh núm 27 chỉ được 4 vạch. Hệ số α₁ là?',['0,8','1,25','4','5'],1,'α₁ = 5/n = 5/4 = 1,25 (đúng vì 0,5 V = 5 vạch × 0,1 V).'],
+['Đếm vết: N = 4 vết đứng yên, máy phát chuẩn chỉ 320 Hz. Tần số cần đo là?',['1280 Hz','80 Hz','320 Hz','64 Hz'],1,'f = N·f<sub>đo</sub> nên f<sub>đo</sub> = f/N = 320/4 = 80 Hz.'],
+['Ở chế độ CAL (phím 13 nhả ra), núm 12 (VARIABLE) có tác dụng gì?',['Chỉnh độ sáng','Phóng đại ×10','Không có tác dụng','Đổi kênh'],2,'CAL dùng thang đo chuẩn, núm 12 chỉ có tác dụng khi ấn phím 13 (VAR).'],
+['Muốn thấy tín hiệu tuần hoàn theo thời gian thì chỉnh núm nào để có n dao động toàn phần?',['TIME/DIV (15)','INTENSITY (2)','FOCUS (1)','POSITION (4)'],0,'Đổi tần số quét T<sub>q</sub> = n·T<sub>y</sub> bằng TIME/DIV.']];
+$('qz').innerHTML=QZ.map((q,i)=>'<div class="qz" data-i="'+i+'"><p>'+(i+1)+'. '+q[0]+'</p>'+q[1].map((o,j)=>'<button data-j="'+j+'">'+o+'</button>').join('')+'<small hidden>'+q[3]+'</small></div>').join('');
+$('qz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.closest('.qz'),q=QZ[+d.dataset.i];if(d.dataset.done)return;d.dataset.done=1;d.querySelectorAll('button').forEach((x,j)=>{if(j==q[2])x.classList.add('right');else if(x===b)x.classList.add('bad')});d.querySelector('small').hidden=false};
+
+// Giao diện sáng/tối
+$('thm').onclick=()=>{const de=document.documentElement,dark=de.dataset.theme?de.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;de.dataset.theme=dark?'light':'dark';setBg(!dark)};
+function setBg(d){LC.bg(d?0x10171d:0xe6e1d3);if(wallM)wallM.color.set(d?0x56616b:0xffffff)}
+LC.toolbar($('bar'));LC.finalize();setBg(matchMedia('(prefers-color-scheme:dark)').matches);
+resize();hint();setRec();renderTb();update();readout();renderGoals();
+let acc=0;
+LC.start({continuous:true,frame(dt){T0+=dt;
+ph1=(ph1+2*Math.PI*fTrue(1)*dt)%(2*Math.PI*1e4);ph2=(ph2+2*Math.PI*fTrue(2)*dt)%(2*Math.PI*1e4);
+KN.forEach(k=>{const c=CT.find(x=>x[3]==k.key),v=C[k.key],fr=c[2]=='r'?(v-c[4])/(c[5]-c[4]):v/(c[4].length-1);k.grp.rotation.z=2.3-fr*4.6});
+BT.forEach(b=>{const v=C[b.key],on=b.cyc?v!=(typeof v=='number'?0:b.key=='mode5'?'CH1':'AUTO'):!!v;b.m.material.color.set(on?0x4aa3df:0xbdbdb0)});
+ledM.color.set(C.pw?0x55ff66:0x173317);drawScope(dt);acc+=dt;if(acc>.15){acc=0;readout();scopeMsg();renderGoals()}}});
+
+</script></body></html>
